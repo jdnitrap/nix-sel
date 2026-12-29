@@ -3,10 +3,10 @@
 North-star plan for Nix-native SELinux on NixOS.
 
 This repository is **docs-first**. Implementation starts in a later dedicated
-session. Detailed design lives in [`docs/DESIGN.md`](docs/DESIGN.md); problems
-in [`docs/PROBLEM.md`](docs/PROBLEM.md); threat model in
-[`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md); decisions in
-`docs/adr/`.
+session. Detailed design lives in `docs/DESIGN.md`; problems in `docs/PROBLEM.md`;
+threat model in `docs/THREAT_MODEL.md`; decisions in `docs/adr/`.
+
+**This file at the repo root is canonical.** `docs/ROADMAP.md` is retired.
 
 ```
 Phase 0 (now)     paper only
@@ -37,6 +37,15 @@ Phase 6           ecosystem (consumer API, docs polish)
 
 ---
 
+## Gate between Phase 0 and Phase 1
+
+Before any Phase 1 code:
+
+- [ ] Record ADRs for the three provisional threat-model decisions (side-map
+  integrity mechanism, AVC redaction, policy input pinning)
+- [ ] Confirm `nix_sel_unlabeled_t` catch-all domain semantics with a one-page
+  note in `docs/DESIGN.md`
+
 ## Phase 1 — Skeleton
 
 **Goal:** A flake that boots SELinux in **permissive** mode in a VM with a
@@ -47,11 +56,11 @@ minimal declarative policy derivation.
 - [ ] Minimal **policy-as-derivation** (build fails on invalid policy)
 - [ ] `nixosConfigurations.demo` + `build-vm` path
 - [ ] Status helper (`sestatus` / mode reporting)
-- [ ] README: how to try the VM; explicit “experimental / permissive only”
+- [ ] README: how to try the VM; explicit "experimental / permissive only"
 
 **Exit criteria:** Demo VM boots permissive; policy is a build product; no claim of production readiness.
 
-**Depends on:** Phase 0.
+**Depends on:** Phase 0 + gate.
 
 ---
 
@@ -66,7 +75,7 @@ minimal declarative policy derivation.
 - [ ] GC labels for dead store paths
 - [ ] Rollback story for label DB vs NixOS generation
 - [ ] Benchmarks: boot, switch, store-heavy build vs plain NixOS
-- [ ] Side-map integrity check (see threat model open questions)
+- [ ] Side-map integrity check (hash-on-write, provisionally decided)
 
 **Exit criteria:** Documented mechanism + numbers; switch does not require full-store relabel.
 
@@ -84,6 +93,7 @@ minimal declarative policy derivation.
 - [ ] AVC denial summary usable by humans (and later by other tools)
 - [ ] Mutable path labeling for `/var`, sockets, etc. those services need
 - [ ] AVC log redaction before any cross-user exposure
+- [ ] Per-service MCS categories (Android-derived)
 
 **Exit criteria:** At least two services meaningfully confined in enforcing without bricking the demo VM.
 
@@ -97,10 +107,11 @@ minimal declarative policy derivation.
 
 - [ ] `nixos-minimal` profile
 - [ ] Optional Fedora/refpolicy base + NixOS overlay
-- [ ] Document “add a service binding”
+- [ ] Document "add a service binding"
 - [ ] Fail closed: bad policy fails evaluate/build
 - [ ] Nix-specific domains: nix-daemon, activation, `/nix`, profiles
 - [ ] Policy input set pinned and hash-locked
+- [ ] Neverallow rules as Nix eval-time checks
 
 **Exit criteria:** A stranger can set a profile option and get a documented, limited enforcing surface.
 
@@ -131,7 +142,7 @@ minimal declarative policy derivation.
 - [ ] AppArmor remains the practical default MAC elsewhere until Phase 3+ is solid
 - [ ] Refresh `docs/RELATED.md` against SENix and peers
 
-**Exit criteria:** Clear consumer API + “when to enable” docs; no silent enforcing defaults.
+**Exit criteria:** Clear consumer API + "when to enable" docs; no silent enforcing defaults.
 
 **Depends on:** Phase 3+.
 
@@ -152,8 +163,9 @@ When picking this up in a dedicated Grok session:
 
 1. Re-read `docs/PROBLEM.md` + `docs/DESIGN.md` + `docs/THREAT_MODEL.md` + this file
 2. Skim `docs/RELATED.md` for fresher upstream/out-of-tree state
-3. Start **Phase 1** only; resist jumping to desktop enforcing policy
-4. Record ADRs in `docs/adr/` when implementation diverges from `docs/DESIGN.md`
+3. Clear the Phase 0→1 gate (three ADRs + unlabeled-domain note)
+4. Start **Phase 1** only; resist jumping to desktop enforcing policy
+5. Record ADRs in `docs/adr/` when implementation diverges from `docs/DESIGN.md`
 
 ---
 
