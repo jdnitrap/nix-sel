@@ -4,7 +4,9 @@ North-star plan for Nix-native SELinux on NixOS.
 
 This repository is **docs-first**. Implementation starts in a later dedicated
 session. Detailed design lives in [`docs/DESIGN.md`](docs/DESIGN.md); problems
-in [`docs/PROBLEM.md`](docs/PROBLEM.md).
+in [`docs/PROBLEM.md`](docs/PROBLEM.md); threat model in
+[`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md); decisions in
+`docs/adr/`.
 
 ```
 Phase 0 (now)     paper only
@@ -13,7 +15,7 @@ Phase 2           label side-map + incremental switch
 Phase 3           service domains (narrow enforcing)
 Phase 4           policy profiles
 Phase 5           optional nix-daemon hooks
-Phase 6           ecosystem (Security Center, docs polish)
+Phase 6           ecosystem (consumer API, docs polish)
 ```
 
 ---
@@ -27,6 +29,8 @@ Phase 6           ecosystem (Security Center, docs polish)
 | Problem statement (`docs/PROBLEM.md`) | Done |
 | Architecture (`docs/DESIGN.md`) | Done |
 | Related work (`docs/RELATED.md`) | Done |
+| Threat model (`docs/THREAT_MODEL.md`) | Done |
+| ADR template (`docs/adr/0000-template.md`) | Done |
 | This roadmap | Done |
 
 **Exit criteria:** Someone can open the repo cold and know what to build first.
@@ -62,6 +66,7 @@ minimal declarative policy derivation.
 - [ ] GC labels for dead store paths
 - [ ] Rollback story for label DB vs NixOS generation
 - [ ] Benchmarks: boot, switch, store-heavy build vs plain NixOS
+- [ ] Side-map integrity check (see threat model open questions)
 
 **Exit criteria:** Documented mechanism + numbers; switch does not require full-store relabel.
 
@@ -78,6 +83,7 @@ minimal declarative policy derivation.
 - [ ] Permissive validation, then **enforcing for those domains only**
 - [ ] AVC denial summary usable by humans (and later by other tools)
 - [ ] Mutable path labeling for `/var`, sockets, etc. those services need
+- [ ] AVC log redaction before any cross-user exposure
 
 **Exit criteria:** At least two services meaningfully confined in enforcing without bricking the demo VM.
 
@@ -94,6 +100,7 @@ minimal declarative policy derivation.
 - [ ] Document “add a service binding”
 - [ ] Fail closed: bad policy fails evaluate/build
 - [ ] Nix-specific domains: nix-daemon, activation, `/nix`, profiles
+- [ ] Policy input set pinned and hash-locked
 
 **Exit criteria:** A stranger can set a profile option and get a documented, limited enforcing surface.
 
@@ -119,7 +126,7 @@ minimal declarative policy derivation.
 
 **Goal:** Fit the wider NixOS security story without forcing SELinux on everyone.
 
-- [ ] Optional status JSON for consumers (e.g. Security Center)
+- [ ] Optional status JSON for downstream consumers
 - [ ] Keep **disabled by default** in general-audience products
 - [ ] AppArmor remains the practical default MAC elsewhere until Phase 3+ is solid
 - [ ] Refresh `docs/RELATED.md` against SENix and peers
@@ -143,17 +150,17 @@ minimal declarative policy derivation.
 
 When picking this up in a dedicated Grok session:
 
-1. Re-read `docs/PROBLEM.md` + `docs/DESIGN.md` + this file  
-2. Skim `docs/RELATED.md` for fresher upstream/out-of-tree state  
-3. Start **Phase 1** only; resist jumping to desktop enforcing policy  
-4. Record ADRs when implementation diverges from `docs/DESIGN.md`  
+1. Re-read `docs/PROBLEM.md` + `docs/DESIGN.md` + `docs/THREAT_MODEL.md` + this file
+2. Skim `docs/RELATED.md` for fresher upstream/out-of-tree state
+3. Start **Phase 1** only; resist jumping to desktop enforcing policy
+4. Record ADRs in `docs/adr/` when implementation diverges from `docs/DESIGN.md`
 
 ---
 
 ## Tracking
 
 | Phase | Theme | State |
-|-------|--------|--------|
+|-------|--------|-------|
 | 0 | Paper | **Current** |
 | 1 | Skeleton + permissive VM | Not started |
 | 2 | Label side-map | Not started |

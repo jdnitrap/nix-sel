@@ -29,10 +29,23 @@ So “`restorecon -R /nix/store` like `/usr`” is the wrong mental model.
 ## Issue 2 — Relabel cost on switch / boot
 
 Experimental integrations that fully relabel on boot or switch show large
-overheads (reports of multi-fold slowdowns on boot and store-heavy workloads).
+overheads. Measured numbers from the SENix project (Naxdy, permissive mode,
+Discourse thread, Nov 2026), benchmarked on the same VM against plain NixOS:
+
+| Workload | Plain NixOS | SENix (permissive, full relabel) |
+|----------|-------------|----------------------------------|
+| Boot | baseline | ~9x slower |
+| Store-heavy builds | baseline | 2–20x slower |
+| Initial enable on existing install | — | 42s reboot, 21s to label 148k files |
+
+For contrast, a non-FUSE approach (store overlay, same thread) reported roughly
++5% boot and +4–12% on store-heavy work — the overhead is mechanism-dependent,
+not inherent to SELinux itself.
 
 NixOS switches generations often. A design that relabels the world each time
-will never feel native.
+will never feel native. **nix-sel's budget:** delta-only labeling must land
+within a small multiple of plain NixOS switch time — exact ceiling to be set
+in Phase 2 benchmarks.
 
 ## Issue 3 — systemd units live in the store
 
