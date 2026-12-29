@@ -10,8 +10,8 @@ The policy derivation builds on refpolicy and/or Fedora targeted plus a
 NixOS overlay. If those inputs float with nixpkgs, two machines on
 "the same" nix-sel version produce different policy, and the build-fails-
 closed guarantee becomes meaningless — a policy that built last week may not
-reproduce. This is the third load-bearing provisional decision for the
-Phase 0→1 gate.
+reproduce. This is the third of three load-bearing provisional decisions for
+the Phase 0→1 gate.
 
 ## Decision
 
@@ -39,6 +39,6 @@ restores the exact policy inputs that generation was built with.
 
 ## Links
 
-- THREAT_MODEL.md — provisional decisions
+- docs/THREAT_MODEL.md — provisional decisions
 - docs/DESIGN.md — Policy authorship, policy-as-derivation
 - docs/PROBLEM.md — Issue 4, policy authorship at NixOS scale
