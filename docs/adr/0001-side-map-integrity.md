@@ -7,7 +7,7 @@
 ## Context
 
 The label side-map in `/var/lib/nix-sel` is the only mutable security
-metadata in the design (THREAT_MODEL.md, Class B adversary). A Class B
+metadata in the design (docs/THREAT_MODEL.md, Class B adversary). A Class B
 attacker with write access to `/var` could forge label entries and bypass
 the entire immutability argument. This is one of three load-bearing
 provisional decisions required by the Phase 0→1 gate.
@@ -42,5 +42,5 @@ is already code-executing on the box.
 
 ## Links
 
-- THREAT_MODEL.md — Class B adversary, provisional decisions
+- docs/THREAT_MODEL.md — Class B adversary, provisional decisions
 - docs/DESIGN.md — Store labeling section, side-map
