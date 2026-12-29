@@ -4,7 +4,8 @@ North-star plan for Nix-native SELinux on NixOS.
 
 This repository is **docs-first**. Implementation starts in a later dedicated
 session. Detailed design lives in `docs/DESIGN.md`; problems in `docs/PROBLEM.md`;
-threat model in `docs/THREAT_MODEL.md`; decisions in `docs/adr/`.
+threat model in `docs/THREAT_MODEL.md`; decisions in `docs/adr/`;
+writing and code rules in `docs/STYLE.md`.
 
 **This file at the repo root is canonical.** `docs/ROADMAP.md` is retired.
 
@@ -54,6 +55,7 @@ Phase 6           ecosystem (consumer API, docs polish)
 | Architecture (`docs/DESIGN.md`) | Done |
 | Related work (`docs/RELATED.md`) | Done |
 | Threat model (`docs/THREAT_MODEL.md`) | Done |
+| Style guide (`docs/STYLE.md`) | Done |
 | ADR template (`docs/adr/0000-template.md`) | Done |
 | ADR-0001 side-map integrity | Proposed |
 | ADR-0002 AVC redaction | Proposed |
@@ -200,11 +202,12 @@ gets its own ADR.
 
 When picking this up in a dedicated Grok session:
 
-1. Re-read `docs/PROBLEM.md` + `docs/DESIGN.md` + `docs/THREAT_MODEL.md` + this file
+1. Re-read `docs/PROBLEM.md` + `docs/DESIGN.md` + `docs/THREAT_MODEL.md` + `docs/STYLE.md` + this file
 2. Skim `docs/RELATED.md` for fresher upstream/out-of-tree state
 3. Accept the three Phase 0→1 gate ADRs (flip status to accepted)
 4. Start **Phase 1** only; resist jumping to desktop enforcing policy
 5. Record ADRs in `docs/adr/` when implementation diverges from `docs/DESIGN.md`
+6. Apply `docs/STYLE.md` to every new doc and every line of code from day one
 
 ---
 
