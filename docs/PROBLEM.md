@@ -18,7 +18,7 @@ On NixOS, most executables, libraries, and unit files live under `/nix/store`:
 - Historically **hostile to durable SELinux xattrs** (Nix does not preserve
   labels the way a normal distro package manager does)
 
-So “`restorecon -R /nix/store` like `/usr`” is the wrong mental model.
+So "`restorecon -R /nix/store` like `/usr`" is the wrong mental model.
 
 ### Consequences
 
@@ -47,8 +47,8 @@ closure delta within a bounded budget, documented with numbers in Phase 2.
 
 ## Issue 3 — systemd units live in the store
 
-Unit files and many service binaries are store paths. Classic “label the unit
-file, domain transition from the binary label” is awkward when those paths are
+Unit files and many service binaries are store paths. Classic "label the unit
+file, domain transition from the binary label" is awkward when those paths are
 immutable and regenerated with new hashes every rebuild.
 
 ## Issue 4 — Policy authorship at NixOS scale
@@ -69,11 +69,21 @@ If the daemon creates/replaces store paths without updating a label side-map
 (or contexts), activation scripts must continually paper over reality.
 Long-term, optional SELinux awareness in Nix itself is part of a complete fix.
 
+**Fail-closed default for the unlabeled window:** any store path absent from the
+side-map receives a restrictive catch-all domain (`nix_sel_unlabeled_t`) — never
+the unconfined or default-permissive fallback. A path in that domain can read
+nothing outside its own closure and cannot transition to a confined service
+domain. This means an attacker who triggers a build during the window between
+daemon creation and activation labeling gets a process that is confined by
+construction, not one that inherits ambient trust. The catch-all domain is
+itself a neverallow target: no rule may grant it write access to any confined
+path.
+
 ## Issue 6 — Product expectations
 
 Users expect either:
 
-- “It just works enforcing,” or
+- "It just works enforcing," or
 - A clear experimental switch with audit/permissive first
 
 Shipping enforcing-all as the first knob will brick exploratory machines and
