@@ -26,11 +26,12 @@ different approaches. The hard problem is not enabling the LSM — it is making
 
 | Doc | Contents |
 |-----|----------|
-| [roadmap.md](roadmap.md) | Phased plan (Phase 0–6) for a future implementation session |
+| [roadmap.md](roadmap.md) | Phased plan (Phase 0–6) aligned with DESIGN.md vertical slices |
 | [docs/PROBLEM.md](docs/PROBLEM.md) | Main issues (store, relabel cost, systemd, policy scale, daemon) |
-| [docs/DESIGN.md](docs/DESIGN.md) | Proposed architecture and how each issue is addressed |
+| [docs/DESIGN.md](docs/DESIGN.md) | Proposed architecture: vertical slices first, horizontal concerns second |
+| [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | Adversary classes, assets, provisional decisions |
 | [docs/RELATED.md](docs/RELATED.md) | Related repos and how this differs |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Short pointer to the root roadmap |
+| [docs/adr/](docs/adr/) | Architecture decision records; three gate ADRs pending acceptance |
 
 ## Non-goals (for now)
 
