@@ -70,6 +70,16 @@ The smallest system that proves the LSM hook works on NixOS:
 - Boot a demo VM, confirm the domain loads and AVCs appear in the log
 - No side-map, no delta labeling, no abstractions
 
+**Clarification on `nix_sel_unlabeled_t` in slice 0:** Slice 0 has no side-map,
+so the kernel assigns its default unlabeled context to store paths. The policy
+file defines `nix_sel_unlabeled_t` as the type that context maps to — this is
+not a side-map lookup, it is a static policy mapping from the kernel's
+unlabeled default to the restrictive catch-all domain. The domain's rules
+(deny-by-default, no transitions, neverallow target) are identical whether the
+path is absent from a side-map (slices 2+) or simply unlabeled (slice 0).
+Slice 0 therefore exercises the catch-all's semantics without the side-map
+infrastructure.
+
 **Exit criteria:** permissive boot, one domain, real AVC output. Everything
 else in this document is subordinate to this slice succeeding.
 
@@ -135,6 +145,33 @@ when the walking skeleton justifies them.
 
 ---
 
+## Label DB reset procedure
+
+This section exists because ADR-0001's consequences reference it. Two
+recovery paths, chosen by the operator after a failed switch:
+
+**Legitimate loss** (disk failure, accidental deletion, VM snapshot
+rollback past the DB's creation). The side-map is authoritative metadata,
+not secret keying material — it can be rebuilt. Procedure: boot the
+previous generation (whose label set is known), run the label-closure
+scan over that generation's store closure to repopulate `/var/lib/nix-sel`,
+verify the new hash matches the generation's recorded hash, then switch
+forward again. This is a rebuild, not a restore — the DB is derived
+state, not primary state.
+
+**Suspected attack** (hash mismatch on a switch where no operator action
+occurred). Do not rebuild. The mismatch means either the DB or the hash
+file was modified after the last verified write. Preserve both the DB and
+the hash file as evidence, boot a recovery generation that does not depend
+on the side-map (permissive or disabled mode), and treat the incident as
+a Class B compromise per the threat model — the box's integrity is in
+question, not just the label metadata.
+
+The distinction matters because rebuilding after an attack silently
+accepts the attacker's last write as ground truth.
+
+---
+
 ## Horizontal concerns (compressed — detail lives in ADRs and linked notes)
 
 Each concern below is one paragraph. The verbose borrowed-pattern writeups
@@ -196,7 +233,9 @@ Any store path absent from the side-map receives this restrictive domain —
 never unconfined. It can read nothing outside its own closure, cannot
 transition to a confined service domain, and is itself a neverallow target:
 no rule may grant it write access to any confined path. Fail-closed by
-construction.
+construction. In slice 0, before the side-map exists, the kernel's default
+unlabeled context maps to this same domain via static policy (see Slice 0
+clarification above).
 
 ---
 
