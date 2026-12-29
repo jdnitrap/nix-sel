@@ -124,20 +124,9 @@ nixSel = {
   policy = "nixos-minimal"; # later: broader profiles
   services.sshd.confined = true;
   # labelDbDir = "/var/lib/nix-sel";
-};
-```
+};```
 
 Exact option names are TBD in the implementation session.
-
----
-
-## Security Center interaction (separate repo)
-
-For [nixos_security_center](https://github.com/jdnitrap/nixos_security_center):
-
-- v1: report SELinux presence/mode if available; do not require it
-- Prefer AppArmor as the MAC toggle users can rely on
-- Later: optional panel that consumes `nix-sel` status / AVC summaries
 
 ---
 

@@ -38,13 +38,6 @@ different approaches. The hard problem is not enabling the LSM — it is making
 - Replacing AppArmor as the default MAC story for general NixOS users
 - Fine-grained desktop policy comparable to Fedora targeted on day one
 
-## Related product context
-
-A separate project, [nixos_security_center](https://github.com/jdnitrap/nixos_security_center),
-is a general Security Center (module + localhost UI). SELinux there should stay
-**experimental / status-only** until something like `nix-sel` is real.
-AppArmor remains the practical MAC toggle for v1 of that product.
-
 ## License
 
 MIT — see [LICENSE](LICENSE).
