@@ -24,25 +24,25 @@ implementation starts.
 **Put labels beside the store. Confine services with domains. Build policy as a derivation.**
 
 ```
-┌─────────────────────────────────────────────────────────┐
+┌─────────────────────────────────────────────────────────────┐
 │  NixOS generation (closure)                                 │
 │    packages + unit files in /nix/store (immutable)          │
-└─────────────────────────────────────────────────────────┬
+└────────────────────────────────────────────────────────────┘
                               │
                               ▼
-┌─────────────────────────────────────────────────────────┐
+┌────────────────────────────────────────────────────────────┐
 │  Label side-map  (/var/lib/nix-sel/ or equivalent)          │
 │    store-path → SELinux type / context metadata             │
 │    updated incrementally on switch (delta closures)         │
-└─────────────────────────────────────────────────────────┬
+└────────────────────────────────────────────────────────────┘
                               │
                               ▼
-┌─────────────────────────────────────────────────────────┐
+┌────────────────────────────────────────────────────────────┐
 │  Runtime                                                        │
 │    LSM enforcing/permissive                                     │
 │    systemd SELinuxContext= / domain options                     │
 │    normal xattrs on mutable paths (/var, /etc, homes, …)      │
-└─────────────────────────────────────────────────────────┘
+└────────────────────────────────────────────────────────────┘
 
 Policy = derivation (refpolicy or Fedora base + NixOS overlay)
 ```
@@ -183,6 +183,52 @@ The side-map from sections one and two is not deleted by this; it becomes the
 serving layer rather than a write-time database. The integrity question from
 the threat model (Class B adversary writing `/var/lib`) is narrowed to
 protecting the read-time source rather than a post-boot reconciliation target.
+
+### 10. AppArmor-derived approachability patterns
+
+nix-sel selectively borrows from AppArmor where it solves SELinux's
+approachability gap without inheriting AppArmor's limitations. The principle:
+path-oriented shorthand that compiles down to type-enforcement rules, so the
+user writes rules a sysadmin can read and never sees a domain.
+
+- **Path-to-type compiler as the front door.** The user writes path rules in
+  the NixOS module; the compiler emits the TE rules and file_contexts behind
+  the scenes. This is the single biggest approachability win SELinux has
+  always lacked — AppArmor proved path-based rules are learnable in an
+  afternoon, and Nix expressions can generate the equivalent policy directly.
+- **Named abstractions via Nix functions.** AppArmor's `abstractions/`
+  include mechanism reuses common rule bundles across profiles. In Nix this
+  is a function returning a rule set that modules import and compose — same
+  reuse, no new DSL.
+- **Explicit network rules.** AppArmor's `network tcp` / `network dgram`
+  statements make socket access visible and auditable. SELinux type-enforcement
+  handles sockets implicitly through types, which obscures who can connect
+  where. Emitting explicit network-access statements in the generated policy
+  is a readability win for review.
+- **Four-letter permission shorthand.** AppArmor's r/w/x/m collapses verbose
+  allow statements into glanceable form. Map onto a Nix function taking a
+  path and a permission list.
+- **Deny rules as a soft enforcement lever.** AppArmor's explicit denial
+  overrides any allow at runtime while staying visible in the policy text —
+  the inverse of neverallow (section eight), which fails the build. Deny
+  rules give a middle ground between permissive and full enforcing that
+  remains auditable.
+- **Tunables as NixOS options.** AppArmor's boolean tunables map directly
+  onto NixOS module options, already consistent with section nine's eval-time
+  composition.
+- **Complain mode.** Already present in the design (section six, mode two);
+  AppArmor's equivalent is the proven template for the permissive learning
+  loop in section seven.
+
+**Explicitly skipped:** AppArmor's profile language / DSL. Writing another
+policy DSL when Nix expressions generate policy directly would duplicate what
+Nix already solves. The compiler approach inverts it — Nix is the authoring
+language, TE rules are the output.
+
+**Sequencing:** documentation only for now. The path-to-type compiler is a
+phase-one-or-later implementation artifact; do not build it before the
+permissive VM produces real denials that justify which abstractions to
+extract first.
 
 ---
 
