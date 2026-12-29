@@ -32,6 +32,7 @@ different approaches. The hard problem is not enabling the LSM — it is making
 | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | Adversary classes, assets, provisional decisions |
 | [docs/RELATED.md](docs/RELATED.md) | Related repos and how this differs |
 | [docs/adr/](docs/adr/) | Architecture decision records; three gate ADRs pending acceptance |
+| [docs/STYLE.md](docs/STYLE.md) | Writing and code rules: KISS, modularity, human-readable, idiot test |
 
 ## Non-goals (for now)
 
