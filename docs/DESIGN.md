@@ -24,25 +24,25 @@ implementation starts.
 **Put labels beside the store. Confine services with domains. Build policy as a derivation.**
 
 ```
-┌─────────────────────────────────────────────────────────────┐
+┌─────────────────────────────────────────────────────────┐
 │  NixOS generation (closure)                                 │
 │    packages + unit files in /nix/store (immutable)          │
-└─────────────────────────────┬───────────────────────────────┘
+└─────────────────────────────────────────────────────────┬
                               │
                               ▼
-┌─────────────────────────────────────────────────────────────┐
+┌─────────────────────────────────────────────────────────┐
 │  Label side-map  (/var/lib/nix-sel/ or equivalent)          │
 │    store-path → SELinux type / context metadata             │
 │    updated incrementally on switch (delta closures)         │
-└─────────────────────────────┬───────────────────────────────┘
+└─────────────────────────────────────────────────────────┬
                               │
                               ▼
-┌─────────────────────────────────────────────────────────────┐
+┌─────────────────────────────────────────────────────────┐
 │  Runtime                                                        │
 │    LSM enforcing/permissive                                     │
 │    systemd SELinuxContext= / domain options                     │
 │    normal xattrs on mutable paths (/var, /etc, homes, …)      │
-└─────────────────────────────────────────────────────────────┘
+└─────────────────────────────────────────────────────────┘
 
 Policy = derivation (refpolicy or Fedora base + NixOS overlay)
 ```
@@ -151,6 +151,38 @@ Three patterns from Android's SELinux deployment transfer directly:
   clustering step to the staged-merge workflow from section seven that groups
   denials by source domain, target type, and permission class, presenting one
   representative rule per cluster for approval.
+
+### 9. Fedora Atomic-derived label integration
+
+Fedora Atomic (Silverblue, Kinoite, CoreOS) bakes SELinux into the OSTree
+commit: libostree's OstreeSePolicy extracts policy from the commit and runs
+setfiles across the checked-out tree at finalize time, with the immutable
+policy copy under `/usr/etc/selinux` and a mutable `/etc/selinux` overlay for
+booleans and local modules. Three improvements over that model, adapted to
+Nix:
+
+- **Labels as derivation inputs, not stamps.** Fedora stamps labels onto the
+  tree after the build; Nix can make the label a pure function of the store
+  path and an input to the derivation hash itself. A tampered label fails the
+  build rather than surviving to a later verification step. Same derivation,
+  same hash, same label, every time, with zero reconciliation.
+- **Eliminate the /etc overlay merge problem.** Fedora's mutable overlay is
+  where package post-install scripts drop SELinux modules, and image swaps can
+  leave duplicate `file_contexts` specs that break every future deployment
+  (ostreedev#3563). Compose booleans and local modules as NixOS options into
+  one policy derivation at eval time — no rsync reset, no stale modules, no
+  failed switches. The policy is just another build product.
+- **Zero labeling I/O on the switch path.** Fedora still runs setfiles across
+  the whole tree at finalize, which is where boot-time cost hides. Since the
+  store is immutable, serve labels through an overlay or FUSE layer that
+  applies them on read — the side-map from section one becomes the read-time
+  source of truth, and switch-time work shrinks to registering the new
+  closure's label entries.
+
+The side-map from sections one and two is not deleted by this; it becomes the
+serving layer rather than a write-time database. The integrity question from
+the threat model (Class B adversary writing `/var/lib`) is narrowed to
+protecting the read-time source rather than a post-boot reconciliation target.
 
 ---
 
