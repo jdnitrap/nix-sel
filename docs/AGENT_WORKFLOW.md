@@ -1,55 +1,52 @@
-# Multi-agent workflow (Grok + Claude, local laptop)
+# Agent workflow notes (Grok + Claude, tmux two-pane)
 
-Captured 2026-12-29. This is the operating procedure for the tmux two-pane
-setup where Grok reviews and Claude builds.
+Captured 2026-12-29. This is process documentation for the human's local
+development loop, not nix-sel design. Kept here because the repo is where
+the sessions happen.
 
 ## Roles
 
 - **Claude (builder):** writes code and tests under strict instructions.
-  Owns the implementation and the test suite. Does not self-review.
-- **Grok (reviewer):** reads Claude's output files and pane output, checks
-  against acceptance criteria and `docs/STYLE.md`, files findings as comments.
-  Does not write production code in this loop.
+  Owns implementation. Does not self-review.
+- **Grok (reviewer):** reads Claude's output files and pane output, reviews
+  code and tests against the acceptance criteria. Does not write code.
+- **Human:** routes between panes, reads both, never summarizes or rephrases
+  agent output before passing it along — flattening loses signal.
 
-## Protocol: three-way handshake
+## Three-way handshake
 
-1. Claude finishes a slice and posts a **done signal** — one line in the
-   shared channel meaning "implementation and tests complete, ready for review."
-2. Grok reads the changed files (and Claude's notes file if present), posts
-   a **reviewed signal** — one line meaning "reviewed, findings in comments"
-   or "reviewed, clean."
-3. Claude addresses findings, re-signals done. Loop until Grok's reviewed
-   signal is clean.
+1. Claude finishes a task and emits a fixed **done signal** into Grok's pane
+   (a known trigger string, e.g. `TASK_DONE`).
+2. Grok reads the output file Claude wrote, reviews code and tests, and
+   emits a fixed **reviewed signal** back into Claude's pane
+   (e.g. `REVIEW_DONE` plus pass/fail).
+3. Claude acts on the review — fix or proceed — and the loop repeats.
 
-## Signal contract (one line each, never paraphrased by the human router)
+**Contract rule:** define the two signals in one line each and keep them
+identical across sessions. Handshake drift (signals meaning different things
+to each agent) silently desyncs the loop. If a signal is ambiguous, the
+receiving agent asks rather than guesses.
 
-- Done: `DONE: <slice name> — <test command> passes`
-- Reviewed: `REVIEWED: <slice name> — <clean | N findings>`
+## Preferred upgrade: shared status file
 
-These two strings are the API between the agents. If either side changes
-what they mean, the loop desyncs silently.
+Instead of typing into each other's panes, both agents append to one
+shared JSONL log (task id, agent, signal, summary, path to artifacts).
+Human still reads it but stops being the router; signals become grep-able
+history instead of scrollback.
 
-## Routing rule
+## GitHub Issues as the task bus (alternative / complement)
 
-The human (Johnathan) relays between panes but does not edit, summarize, or
-rephrase agent output. Flattening kills context. Paste verbatim.
+- One issue per task slice, labeled `builder` / `reviewer`.
+- Acceptance criteria live in the issue body.
+- Claude implements and pushes; Grok reviews in the issue comments.
+- Issue closes when the checklist is green.
+- Benefits over tmux: durable audit trail across machines and sessions,
+  no scrollback loss, works when the human is not at the terminal.
+- The tmux handshake remains for live iteration; GitHub issues own the
+  durable record.
 
-## Upgrade path: GitHub issues
+## What not to do
 
-When the tmux setup's scrollback loss becomes painful, migrate to GitHub
-issues on the target repo:
-
-- One issue per task slice, labeled `builder` / `reviewer`
-- Acceptance criteria in the issue body
-- Claude implements and comments progress; Grok reviews in comments
-- Issue closes when the checklist is green
-- Gives a permanent, grep-able record of every decision and disagreement
-  across sessions — the tmux setup discards this every time the session ends
-
-The handshake signals move into issue comments; the contract above still applies.
-
-## What this is not
-
-- Not CrewAI / LangGraph — those add framework overhead that fights the
-  local-first, zero-dependency stance. Revisit only if the GitHub-issues
-  loop proves too manual.
+- Do not let Claude review its own code.
+- Do not let Grok write code mid-review.
+- Do not let the human rephrase agent output between panes.
