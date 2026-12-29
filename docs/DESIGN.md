@@ -16,12 +16,18 @@ implementation starts.
 - Full Fedora desktop parity on day one
 - Requiring in-store xattrs as the only label source
 - Full relabel of the store on every boot
+- Building horizontal layers before any vertical slice walks
 
 ---
 
 ## Core idea
 
 **Put labels beside the store. Confine services with domains. Build policy as a derivation.**
+
+But the architecture is not the build order. The layers below are the *target
+shape* — what the finished system looks like decomposed. Implementation proceeds
+by **vertical slices**: one complete path from module option to running
+confined service, end to end, before any layer is widened.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -38,10 +44,10 @@ implementation starts.
                               │
                               ▼
 ┌────────────────────────────────────────────────────────────┐
-│  Runtime                                                        │
-│    LSM enforcing/permissive                                     │
-│    systemd SELinuxContext= / domain options                     │
-│    normal xattrs on mutable paths (/var, /etc, homes, …)      │
+│  Runtime                                                   │
+│    LSM enforcing/permissive                                │
+│    systemd SELinuxContext= / domain options                │
+│    normal xattrs on mutable paths (/var, /etc, homes, …)  │
 └────────────────────────────────────────────────────────────┘
 
 Policy = derivation (refpolicy or Fedora base + NixOS overlay)
@@ -49,9 +55,85 @@ Policy = derivation (refpolicy or Fedora base + NixOS overlay)
 
 ---
 
-## Solving each major issue
+## Vertical slices (build order)
 
-### 1. Store labeling
+### Slice 0 — Walking skeleton
+
+The smallest system that proves the LSM hook works on NixOS:
+
+- Hand-written policy file (no compiler, no generator)
+- One confined service (sshd) in permissive mode
+- Boot a demo VM, confirm the domain loads and AVCs appear in the log
+- No side-map, no delta labeling, no abstractions
+
+**Exit criteria:** permissive boot, one domain, real AVC output. Everything
+else in this document is subordinate to this slice succeeding.
+
+### Slice 1 — Policy as derivation
+
+- The hand-written policy from slice 0 becomes a Nix derivation
+- `nixos-rebuild` refuses to activate if the policy is invalid
+- Module option `nixSel.mode = "permissive"` toggles the LSM state
+
+**Exit criteria:** invalid policy fails the build; valid policy ships as a
+build product with a content hash.
+
+### Slice 2 — Delta labeling
+
+- Side-map keyed by store path, updated on switch as
+  `new closure − old closure`
+- Persist outside the store; GC dead entries; version with generation
+- Still permissive — the map is written but not enforced
+
+**Exit criteria:** switch labels only the delta within a bounded time budget;
+rollback leaves no contradictory map.
+
+### Slice 3 — Second service, real domains
+
+- Confine nginx alongside sshd with distinct domains
+- File labels focused on writable state and sockets each service uses
+- Per-service MCS categories so the two cannot see each other's state
+
+**Exit criteria:** two confined services with meaningful, non-overlapping
+domains; shared base policy does not leak access between them.
+
+### Slice 4 — Read-time label serving
+
+- Side-map becomes the read-time source; labels served via overlay or FUSE
+  on read, zero setfiles I/O on the switch path
+- xattr hook for confined services only, not system-wide
+
+**Exit criteria:** switch-time work shrinks to registering new closure label
+entries; boot-time labeling I/O is eliminated or bounded.
+
+### Slice 5 — Learning loop
+
+- Permissive AVC collection with hashed, staged, generationally tracked
+  rule proposals (section 7)
+- Human approval via pull-request workflow before merge
+
+**Exit criteria:** a learned rule can be proposed, reviewed, merged, and
+rolled back entirely through Nix generations.
+
+### Slice 6 — Enforcing mode
+
+- Declared allow-list of domains/services moves to enforcing
+- Deny rules as the soft lever between permissive and full enforcing
+- Neverallow assertions as eval-time checks
+
+**Exit criteria:** at least one service enforcing with audited denials;
+broader profiles remain future work.
+
+Later slices (path-to-type compiler, explicit network rules, permission
+shorthand, tunables) are **horizontal widenings** — they improve authoring
+experience across all slices but are not themselves slices. They slot in
+when the walking skeleton justifies them.
+
+---
+
+## Horizontal concerns (apply within slices, not before them)
+
+### Store labeling
 
 **Do not** treat `/nix/store` like `/usr` with durable primary xattrs.
 
@@ -71,28 +153,28 @@ Candidate mechanisms (pick during implementation with benchmarks):
 
 **Recommended bias:** side-map + overlay if performance is acceptable; FUSE only if needed; always invest in systemd domains so not every permission depends on store file labels.
 
-### 2. Relabel cost
+### Relabel cost
 
 - Label **closures**, not the entire disk
 - On switch: `new closure − old closure` → label delta only
 - Persist label DB outside the store; GC entries when paths are dead
 - Version the label DB with the generation where useful for rollback
 
-### 3. systemd / services
+### systemd / services
 
 - Prefer **unit-level domain** settings (`SELinuxContext=` / NixOS options that generate them)
 - Generate contexts from the NixOS module per service
 - Focus file labels on writable state and sockets the service uses
 - Validate with a small service set first (e.g. sshd, nginx)
 
-### 4. Policy authorship
+### Policy authorship
 
 - Base on **refpolicy** and/or **Fedora targeted**, plus a **NixOS overlay**
 - Auto-bind common NixOS services from module metadata where possible
 - Hand-maintain Nix-specific domains: nix-daemon, activation, `/nix`, profiles, switch-to-configuration
 - **Policy is a derivation**: `nixos-rebuild` cannot activate an invalid policy
 
-### 5. Nix daemon
+### Nix daemon
 
 Phased:
 
@@ -100,7 +182,7 @@ Phased:
 2. Optional **libselinux** awareness in nix-daemon so create/replace/delete updates the map
 3. Upstream discussion once the side-map design is proven out-of-tree
 
-### 6. Adoption / safety
+### Adoption / safety
 
 Ship modes:
 
@@ -109,9 +191,9 @@ Ship modes:
 3. `enforcing` for a **declared allow-list of domains/services**
 4. Broader profiles later
 
-Never jump to “enforcing everything” as the first user-facing switch.
+Never jump to "enforcing everything" as the first user-facing switch.
 
-### 7. Learning loop (permissive → policy)
+### Learning loop (permissive → policy)
 
 Permissive mode logs denials without a human in the loop. The improvement over
 Fedora's `audit2allow` and AppArmor's complain-mode tooling is that every
@@ -130,7 +212,7 @@ learned rule is forced through Nix's accountability properties:
 The judgment of which denials are legitimate traffic versus an attack remains
 human — the loop removes the manual transcription, not the responsibility.
 
-### 8. Android-derived hardening patterns
+### Android-derived hardening patterns
 
 Three patterns from Android's SELinux deployment transfer directly:
 
@@ -138,8 +220,8 @@ Three patterns from Android's SELinux deployment transfer directly:
   the build if a forbidden access pattern appears. Encode neverallow assertions
   as Nix checks so a policy granting, for example, nix-daemon write access to
   `/etc` fails at evaluation time rather than at runtime. This extends the
-  derivation-fails-the-build property from section four into explicit negative
-  constraints.
+  derivation-fails-the-build property from policy authorship into explicit
+  negative constraints.
 - **Per-service MCS categories.** Android assigns each app its own
   `untrusted_app` variant with a unique MCS category so two apps cannot see
   each other's data even when allow rules overlap. Apply the same to confined
@@ -148,11 +230,11 @@ Three patterns from Android's SELinux deployment transfer directly:
   policy.
 - **Automated AVC triage.** Android clustered similar denials before human
   review, cutting the manual burden when permissive mode ran at scale. Add a
-  clustering step to the staged-merge workflow from section seven that groups
-  denials by source domain, target type, and permission class, presenting one
-  representative rule per cluster for approval.
+  clustering step to the staged-merge workflow that groups denials by source
+  domain, target type, and permission class, presenting one representative rule
+  per cluster for approval.
 
-### 9. Fedora Atomic-derived label integration
+### Fedora Atomic-derived label integration
 
 Fedora Atomic (Silverblue, Kinoite, CoreOS) bakes SELinux into the OSTree
 commit: libostree's OstreeSePolicy extracts policy from the commit and runs
@@ -175,16 +257,15 @@ Nix:
 - **Zero labeling I/O on the switch path.** Fedora still runs setfiles across
   the whole tree at finalize, which is where boot-time cost hides. Since the
   store is immutable, serve labels through an overlay or FUSE layer that
-  applies them on read — the side-map from section one becomes the read-time
-  source of truth, and switch-time work shrinks to registering the new
-  closure's label entries.
+  applies them on read — the side-map becomes the read-time source of truth,
+  and switch-time work shrinks to registering the new closure's label entries.
 
-The side-map from sections one and two is not deleted by this; it becomes the
-serving layer rather than a write-time database. The integrity question from
-the threat model (Class B adversary writing `/var/lib`) is narrowed to
-protecting the read-time source rather than a post-boot reconciliation target.
+The side-map is not deleted by this; it becomes the serving layer rather than
+a write-time database. The integrity question from the threat model (Class B
+adversary writing `/var/lib`) is narrowed to protecting the read-time source
+rather than a post-boot reconciliation target.
 
-### 10. AppArmor-derived approachability patterns
+### AppArmor-derived approachability patterns
 
 nix-sel selectively borrows from AppArmor where it solves SELinux's
 approachability gap without inheriting AppArmor's limitations. The principle:
@@ -210,15 +291,13 @@ user writes rules a sysadmin can read and never sees a domain.
   path and a permission list.
 - **Deny rules as a soft enforcement lever.** AppArmor's explicit denial
   overrides any allow at runtime while staying visible in the policy text —
-  the inverse of neverallow (section eight), which fails the build. Deny
-  rules give a middle ground between permissive and full enforcing that
-  remains auditable.
+  the inverse of neverallow, which fails the build. Deny rules give a middle
+  ground between permissive and full enforcing that remains auditable.
 - **Tunables as NixOS options.** AppArmor's boolean tunables map directly
-  onto NixOS module options, already consistent with section nine's eval-time
-  composition.
-- **Complain mode.** Already present in the design (section six, mode two);
+  onto NixOS module options, already consistent with eval-time composition.
+- **Complain mode.** Already present in the design (adoption modes, mode two);
   AppArmor's equivalent is the proven template for the permissive learning
-  loop in section seven.
+  loop.
 
 **Explicitly skipped:** AppArmor's profile language / DSL. Writing another
 policy DSL when Nix expressions generate policy directly would duplicate what
@@ -226,9 +305,8 @@ Nix already solves. The compiler approach inverts it — Nix is the authoring
 language, TE rules are the output.
 
 **Sequencing:** documentation only for now. The path-to-type compiler is a
-phase-one-or-later implementation artifact; do not build it before the
-permissive VM produces real denials that justify which abstractions to
-extract first.
+later widening, not a slice; do not build it before the permissive VM
+produces real denials that justify which abstractions to extract first.
 
 ---
 
