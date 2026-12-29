@@ -26,10 +26,11 @@ different approaches. The hard problem is not enabling the LSM — it is making
 
 | Doc | Contents |
 |-----|----------|
+| [roadmap.md](roadmap.md) | Phased plan (Phase 0–6) for a future implementation session |
 | [docs/PROBLEM.md](docs/PROBLEM.md) | Main issues (store, relabel cost, systemd, policy scale, daemon) |
 | [docs/DESIGN.md](docs/DESIGN.md) | Proposed architecture and how each issue is addressed |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Phased plan for a future implementation session |
 | [docs/RELATED.md](docs/RELATED.md) | Related repos and how this differs |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Short pointer to the root roadmap |
 
 ## Non-goals (for now)
 
