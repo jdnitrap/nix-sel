@@ -6,7 +6,11 @@ Status: design-phase. Revisit at the start of every implementation phase.
 
 **Class A — Local unprivileged user.** The realistic multi-user case. Goal:
 privilege escalation or lateral movement through confused-deputy services.
-Mitigations: narrow enforcing domains, AVC visibility, MCS categories.
+Mitigations: narrow enforcing domains, MCS categories, and the
+`nix_sel_unlabeled_t` catch-all that denies unlabeled paths by default.
+AVC visibility is **not** a mitigation — it is an observation channel that
+feeds the learning loop. The design accepts as residual risk that Class A
+can read AVC logs only where the redaction policy (ADR-0002) permits.
 
 **Class B — Compromised process with write access to /var.** A different
 adversary entirely — one that already has code execution and filesystem
@@ -36,10 +40,12 @@ not nation-state.
 | Full relabel on every switch | Issue 2 (relabel cost) | Not a security hole per se, but a denial-of-service via slowdown — attacker-triggered rebuilds become painful |
 | nix-daemon creates paths the map doesn't know | Issue 5 (daemon awareness) | Activation scripts paper over gaps; windows where new paths are unlabeled and fall through to default contexts |
 
-## Provisional decisions (required before Phase 2 code)
+## Provisional decisions (required before Phase 1 code)
 
-These three open questions are load-bearing. Phase 2 must not start
-implementation until each has at least a provisional answer recorded as an ADR:
+These three open questions are load-bearing. Phase 1 must not start
+implementation until each has at least a provisional answer recorded as an ADR.
+This matches the roadmap's Phase 0→1 gate — the threat model and roadmap
+must name the same gate.
 
 - [ ] **Side-map integrity:** hash-on-write with activation-time verification.
       Chosen provisionally because signing adds a key-management problem that
@@ -60,3 +66,6 @@ implementation until each has at least a provisional answer recorded as an ADR:
 - Rollback consistency of the label DB is a reliability property (see DESIGN.md
   success criteria), not an adversarial one — but a contradictory label DB is
   also a security gap, since the kernel may deny legitimate transitions.
+- Class A reading AVC logs where ADR-0002 redaction has not yet been
+  implemented (Phase 3) is accepted during Phases 1–2 because those phases
+  run permissive-only in a demo VM with no multi-user workload.
