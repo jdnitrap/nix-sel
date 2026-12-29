@@ -130,6 +130,28 @@ learned rule is forced through Nix's accountability properties:
 The judgment of which denials are legitimate traffic versus an attack remains
 human — the loop removes the manual transcription, not the responsibility.
 
+### 8. Android-derived hardening patterns
+
+Three patterns from Android's SELinux deployment transfer directly:
+
+- **Neverallow rules as build-time checks.** Android's policy compiler rejects
+  the build if a forbidden access pattern appears. Encode neverallow assertions
+  as Nix checks so a policy granting, for example, nix-daemon write access to
+  `/etc` fails at evaluation time rather than at runtime. This extends the
+  derivation-fails-the-build property from section four into explicit negative
+  constraints.
+- **Per-service MCS categories.** Android assigns each app its own
+  `untrusted_app` variant with a unique MCS category so two apps cannot see
+  each other's data even when allow rules overlap. Apply the same to confined
+  systemd services: per-service category tags ensure sshd and nginx domains
+  cannot access each other's sockets or state directories despite shared base
+  policy.
+- **Automated AVC triage.** Android clustered similar denials before human
+  review, cutting the manual burden when permissive mode ran at scale. Add a
+  clustering step to the staged-merge workflow from section seven that groups
+  denials by source domain, target type, and permission class, presenting one
+  representative rule per cluster for approval.
+
 ---
 
 ## Module sketch (future; not implemented here)
