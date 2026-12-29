@@ -96,7 +96,7 @@ Who the design defends against and what it does not attempt:
 | Adversary | Goal | What nix-sel addresses | What it does not |
 |-----------|------|----------------------|------------------|
 | Compromised service (sshd, nginx, etc.) | Lateral movement, reading other services' state | Domain confinement limits what a compromised process can touch | Does not prevent the initial compromise |
-| Local unprivileged user | Privilege escalation via confused-deputy services | Narrow enforcing domains + AVC visibility | Does not sandbox the user's own session by default |
+| Local unprivileged user | Privilege escalation via confused-deputy services | Narrow enforcing domains + MCS categories | Does not sandbox the user's own session by default |
 | Supply-chain / malicious package in the store | Execute code as a trusted domain | Policy-as-derivation fails closed; side-map integrity check on switch | Does not audit package contents |
 | Attacker with write access to `/var` | Forge label metadata to gain a domain | Side-map integrity hash verified at activation; mismatch = failed switch | Physical access to the label DB is out of scope for v1 |
 | Multi-user info leak via AVC logs | Read store paths / process names of other users | AVC log restricted to root + nix-sel user; redacted summaries for consumers | Full auditd tuning is a separate hardening track |

@@ -45,7 +45,7 @@ confined service, end to end, before any layer is widened.
                               ▼
 ┌────────────────────────────────────────────────────────────┐
 │  Runtime                                                   │
-│    LSM enforcing/permissive                                │
+│    LSM (Linux Security Module) enforcing/permissive         │
 │    systemd SELinuxContext= / domain options                │
 │    normal xattrs on mutable paths (/var, /etc, homes, …)  │
 └────────────────────────────────────────────────────────────┘
@@ -62,7 +62,8 @@ Policy = derivation (refpolicy or Fedora base + NixOS overlay)
 The smallest system that proves the LSM hook works on NixOS:
 
 - Hand-written policy file in **CIL** (Common Intermediate Language), compiled
-  with `secilc` from refpolicy's CIL output. CIL is the format modern
+  with `secilc` (the CIL compiler from the SELinux userspace tools) from
+  refpolicy's CIL output. CIL is the format modern
   refpolicy builds consume directly and round-trips cleanly through Nix
   derivations — not m4 refpolicy sources, not raw TE. If implementation
   proves CIL wrong for the NixOS overlay, that divergence gets its own ADR.

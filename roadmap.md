@@ -74,9 +74,11 @@ exist in `docs/DESIGN.md`. The gate is enforced by the absence of Phase 1
 code in this repo — there is no `flake.nix`, no module, no VM target. A
 session that starts Phase 1 code without accepted ADRs is out of process.
 
-- [x] ADR-0001 side-map integrity — proposed, pending acceptance
-- [x] ADR-0002 AVC redaction — proposed, pending acceptance
-- [x] ADR-0003 policy input pinning — proposed, pending acceptance
+Gate items, all pending acceptance:
+
+- [ ] ADR-0001 side-map integrity — status: proposed
+- [ ] ADR-0002 AVC redaction — status: proposed
+- [ ] ADR-0003 policy input pinning — status: proposed
 - [x] `nix_sel_unlabeled_t` catch-all domain semantics documented in DESIGN.md
 
 ## Phase 1 — Skeleton

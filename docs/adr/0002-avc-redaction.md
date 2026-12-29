@@ -31,12 +31,11 @@ the producer (the nix-sel AVC collector), not at each consumer.
 ## Consequences
 
 - The AVC collector becomes the single redaction point; all downstream
-  consumers (security center status JSON, dashboards) receive pre-redacted
-  data.
+  consumers (dashboards, status APIs) receive pre-redacted data.
 - Follow-up: define the exact redaction regex set in the Phase 3 AVC
   collector implementation; test against synthetic AVC lines.
 
 ## Links
 
 - docs/THREAT_MODEL.md — AVC log threat row, provisional decisions
-- docs/DESIGN.md — Learning loop, AVC triage
+- docs/DESIGN.md — Learning loop horizontal concern
