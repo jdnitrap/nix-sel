@@ -111,6 +111,25 @@ Ship modes:
 
 Never jump to “enforcing everything” as the first user-facing switch.
 
+### 7. Learning loop (permissive → policy)
+
+Permissive mode logs denials without a human in the loop. The improvement over
+Fedora's `audit2allow` and AppArmor's complain-mode tooling is that every
+learned rule is forced through Nix's accountability properties:
+
+- **Hashed proposals.** Auto-generated allow rules become derivation inputs with
+  content hashes, so the diff between what the learner proposed and what
+  actually shipped is always visible — Fedora's audit2allow leaves no paper trail.
+- **Staged merge.** Generated rules land in a staging set and only enter policy
+  after explicit human approval, turning the learning loop into a pull-request
+  workflow instead of a silent file edit on a live system.
+- **Generational history.** Because each system generation is a commit, the full
+  timeline of what the learner changed and when is queryable, and a bad learned
+  rule rolls back the same way any other config does.
+
+The judgment of which denials are legitimate traffic versus an attack remains
+human — the loop removes the manual transcription, not the responsibility.
+
 ---
 
 ## Module sketch (future; not implemented here)
