@@ -8,6 +8,30 @@ threat model in `docs/THREAT_MODEL.md`; decisions in `docs/adr/`.
 
 **This file at the repo root is canonical.** `docs/ROADMAP.md` is retired.
 
+## Phase-to-slice mapping
+
+Roadmap phases and DESIGN.md vertical slices describe the same sequence.
+Phase numbers are the session-planning view; slice numbers are the build-order
+view. They must stay aligned — update both in the same commit when either
+changes.
+
+| Roadmap phase | DESIGN.md slice | Theme |
+|---------------|-----------------|-------|
+| Phase 1 | Slice 0 | Walking skeleton: hand-written policy, one service, permissive VM |
+| Phase 1 | Slice 1 | Policy as derivation (build fails on invalid policy) |
+| Phase 2 | Slice 2 | Label side-map, delta-only switch labeling |
+| Phase 3 | Slice 3 | Second service, real domains, MCS categories |
+| Phase 3 | Slice 4 | Read-time label serving (overlay/FUSE on read) |
+| Phase 3 | Slice 5 | Learning loop (hashed proposals, staged merge) |
+| Phase 3 | Slice 6 | Enforcing mode for allow-listed domains |
+| Phase 4 | Horizontal | Policy profiles, productization |
+| Phase 5 | Horizontal | Optional nix-daemon hooks |
+| Phase 6 | Horizontal | Ecosystem, consumer API, docs polish |
+
+Slices 0–6 are the **build order**. Phases 4–6 and the AppArmor/Fedora/Android
+patterns are **horizontal widenings** — they improve authoring and packaging
+across slices but are not themselves build steps.
+
 ```
 Phase 0 (now)     paper only
 Phase 1           skeleton + permissive VM
@@ -31,6 +55,9 @@ Phase 6           ecosystem (consumer API, docs polish)
 | Related work (`docs/RELATED.md`) | Done |
 | Threat model (`docs/THREAT_MODEL.md`) | Done |
 | ADR template (`docs/adr/0000-template.md`) | Done |
+| ADR-0001 side-map integrity | Proposed |
+| ADR-0002 AVC redaction | Proposed |
+| ADR-0003 policy input pinning | Proposed |
 | This roadmap | Done |
 
 **Exit criteria:** Someone can open the repo cold and know what to build first.
@@ -39,12 +66,16 @@ Phase 6           ecosystem (consumer API, docs polish)
 
 ## Gate between Phase 0 and Phase 1
 
-Before any Phase 1 code:
+Before any Phase 1 code, **all three ADRs must be accepted** (status flipped
+from proposed to accepted in `docs/adr/`) and the unlabeled-domain note must
+exist in `docs/DESIGN.md`. The gate is enforced by the absence of Phase 1
+code in this repo — there is no `flake.nix`, no module, no VM target. A
+session that starts Phase 1 code without accepted ADRs is out of process.
 
-- [ ] Record ADRs for the three provisional threat-model decisions (side-map
-  integrity mechanism, AVC redaction, policy input pinning)
-- [ ] Confirm `nix_sel_unlabeled_t` catch-all domain semantics with a one-page
-  note in `docs/DESIGN.md`
+- [x] ADR-0001 side-map integrity — proposed, pending acceptance
+- [x] ADR-0002 AVC redaction — proposed, pending acceptance
+- [x] ADR-0003 policy input pinning — proposed, pending acceptance
+- [x] `nix_sel_unlabeled_t` catch-all domain semantics documented in DESIGN.md
 
 ## Phase 1 — Skeleton
 
@@ -57,6 +88,14 @@ minimal declarative policy derivation.
 - [ ] `nixosConfigurations.demo` + `build-vm` path
 - [ ] Status helper (`sestatus` / mode reporting)
 - [ ] README: how to try the VM; explicit "experimental / permissive only"
+
+** policy format for slice 0:** CIL (Common Intermediate Language) via a
+checked-in `.cil` file compiled with `secilc` from refpolicy's CIL output.
+Not m4 refpolicy sources, not raw TE — CIL is the format `secilc` and
+modern refpolicy builds consume directly, and it round-trips cleanly through
+Nix derivations. This choice is recorded here so slice 0 has no ambiguity;
+if implementation reveals CIL is wrong for the NixOS overlay, that divergence
+gets its own ADR.
 
 **Exit criteria:** Demo VM boots permissive; policy is a build product; no claim of production readiness.
 
@@ -75,7 +114,7 @@ minimal declarative policy derivation.
 - [ ] GC labels for dead store paths
 - [ ] Rollback story for label DB vs NixOS generation
 - [ ] Benchmarks: boot, switch, store-heavy build vs plain NixOS
-- [ ] Side-map integrity check (hash-on-write, provisionally decided)
+- [ ] Side-map integrity check (hash-on-write, per ADR-0001)
 
 **Exit criteria:** Documented mechanism + numbers; switch does not require full-store relabel.
 
@@ -92,7 +131,7 @@ minimal declarative policy derivation.
 - [ ] Permissive validation, then **enforcing for those domains only**
 - [ ] AVC denial summary usable by humans (and later by other tools)
 - [ ] Mutable path labeling for `/var`, sockets, etc. those services need
-- [ ] AVC log redaction before any cross-user exposure
+- [ ] AVC log redaction before any cross-user exposure (per ADR-0002)
 - [ ] Per-service MCS categories (Android-derived)
 
 **Exit criteria:** At least two services meaningfully confined in enforcing without bricking the demo VM.
@@ -110,7 +149,7 @@ minimal declarative policy derivation.
 - [ ] Document "add a service binding"
 - [ ] Fail closed: bad policy fails evaluate/build
 - [ ] Nix-specific domains: nix-daemon, activation, `/nix`, profiles
-- [ ] Policy input set pinned and hash-locked
+- [ ] Policy input set pinned and hash-locked (per ADR-0003)
 - [ ] Neverallow rules as Nix eval-time checks
 
 **Exit criteria:** A stranger can set a profile option and get a documented, limited enforcing surface.
@@ -163,7 +202,7 @@ When picking this up in a dedicated Grok session:
 
 1. Re-read `docs/PROBLEM.md` + `docs/DESIGN.md` + `docs/THREAT_MODEL.md` + this file
 2. Skim `docs/RELATED.md` for fresher upstream/out-of-tree state
-3. Clear the Phase 0→1 gate (three ADRs + unlabeled-domain note)
+3. Accept the three Phase 0→1 gate ADRs (flip status to accepted)
 4. Start **Phase 1** only; resist jumping to desktop enforcing policy
 5. Record ADRs in `docs/adr/` when implementation diverges from `docs/DESIGN.md`
 
