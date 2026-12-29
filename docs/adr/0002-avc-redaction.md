@@ -7,7 +7,7 @@
 ## Context
 
 AVC audit logs record denied accesses including store paths and process
-names. On a multi-user box this is an info-leak side channel (THREAT_MODEL.md,
+names. On a multi-user box this is an info-leak side channel (docs/THREAT_MODEL.md,
 multi-user info leak row). Raw logs must stay root-only; any summary that
 crosses a user boundary needs redaction. This is the second of three
 load-bearing provisional decisions for the Phase 0→1 gate.
@@ -38,5 +38,5 @@ the producer (the nix-sel AVC collector), not at each consumer.
 
 ## Links
 
-- THREAT_MODEL.md — AVC log threat row, provisional decisions
+- docs/THREAT_MODEL.md — AVC log threat row, provisional decisions
 - docs/DESIGN.md — Learning loop, AVC triage
