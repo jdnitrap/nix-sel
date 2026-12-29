@@ -29,23 +29,21 @@ So “`restorecon -R /nix/store` like `/usr`” is the wrong mental model.
 ## Issue 2 — Relabel cost on switch / boot
 
 Experimental integrations that fully relabel on boot or switch show large
-overheads. Measured numbers from the SENix project (Naxdy, permissive mode,
-Discourse thread, Nov 2026), benchmarked on the same VM against plain NixOS:
+overheads. SENix (Naxdy, permissive main, Nov 2026) reported roughly **9x boot
+slowdown** from full relabel and **2–20x** on store-heavy workloads versus plain
+NixOS on the same VM. A reference implementation using overlayfs reported about
+**+5% boot** and **+4–12%** on store-heavy work — the delta between these two
+approaches is the entire argument for incremental labeling.
 
-| Workload | Plain NixOS | SENix (permissive, full relabel) |
-|----------|-------------|----------------------------------|
-| Boot | baseline | ~9x slower |
-| Store-heavy builds | baseline | 2–20x slower |
-| Initial enable on existing install | — | 42s reboot, 21s to label 148k files |
-
-For contrast, a non-FUSE approach (store overlay, same thread) reported roughly
-+5% boot and +4–12% on store-heavy work — the overhead is mechanism-dependent,
-not inherent to SELinux itself.
+| Approach | Boot overhead | Store-heavy overhead | Source |
+|----------|-------------|---------------------|--------|
+| SENix (full relabel, permissive) | ~9x | 2–20x | Naxdy discourse benchmark, Nov 2026 |
+| Overlayfs metacopy (numinit-style) | ~+5% | +4–12% | Discourse SELinux thread, Apr 2025 |
+| nix-sel target (delta only) | TBD in Phase 2 | TBD in Phase 2 | — |
 
 NixOS switches generations often. A design that relabels the world each time
-will never feel native. **nix-sel's budget:** delta-only labeling must land
-within a small multiple of plain NixOS switch time — exact ceiling to be set
-in Phase 2 benchmarks.
+will never feel native. **nix-sel's success criterion:** switch labels only the
+closure delta within a bounded budget, documented with numbers in Phase 2.
 
 ## Issue 3 — systemd units live in the store
 
@@ -80,6 +78,21 @@ Users expect either:
 
 Shipping enforcing-all as the first knob will brick exploratory machines and
 poison adoption.
+
+## Issue 7 — Threat model
+
+Who the design defends against and what it does not attempt:
+
+| Adversary | Goal | What nix-sel addresses | What it does not |
+|-----------|------|----------------------|------------------|
+| Compromised service (sshd, nginx, etc.) | Lateral movement, reading other services' state | Domain confinement limits what a compromised process can touch | Does not prevent the initial compromise |
+| Local unprivileged user | Privilege escalation via confused-deputy services | Narrow enforcing domains + AVC visibility | Does not sandbox the user's own session by default |
+| Supply-chain / malicious package in the store | Execute code as a trusted domain | Policy-as-derivation fails closed; side-map integrity check on switch | Does not audit package contents |
+| Attacker with write access to `/var` | Forge label metadata to gain a domain | Side-map integrity hash verified at activation; mismatch = failed switch | Physical access to the label DB is out of scope for v1 |
+| Multi-user info leak via AVC logs | Read store paths / process names of other users | AVC log restricted to root + nix-sel user; redacted summaries for consumers | Full auditd tuning is a separate hardening track |
+
+The side-map's integrity property is the load-bearing one: it is the only mutable
+security metadata in the design, so it gets the strongest verification.
 
 ## What is *not* the main issue
 
