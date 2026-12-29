@@ -37,10 +37,14 @@ is already code-executing on the box.
 - A corrupted or attacked label DB blocks the switch rather than silently
   degrading — operators must repair or reset the DB, which is the correct
   failure mode.
-- Follow-up: define the reset procedure (documented in DESIGN.md) for when
-  a legitimate DB is lost vs. attacked.
+- Reset procedure: documented in DESIGN.md under "Label DB reset
+  procedure." Two paths — legitimate loss triggers a rebuild from the
+  previous generation's known closure; suspected attack preserves evidence
+  and boots a recovery generation that does not depend on the side-map.
+  The rebuild-vs-preserve distinction prevents silently accepting an
+  attacker's last write as ground truth.
 
 ## Links
 
 - docs/THREAT_MODEL.md — Class B adversary, provisional decisions
-- docs/DESIGN.md — Store labeling section, side-map
+- docs/DESIGN.md — Store labeling section, side-map, Label DB reset procedure
