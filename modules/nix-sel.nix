@@ -2,7 +2,8 @@
 
 let
   cfg = config.nixSel;
-  nix-sel-policy = pkgs.callPackage ../pkgs/selinux-policy.nix { };
+  secilc = pkgs.callPackage ../pkgs/secilc.nix { };
+  nix-sel-policy = pkgs.callPackage ../pkgs/selinux-policy.nix { inherit secilc; };
 in
 
 {

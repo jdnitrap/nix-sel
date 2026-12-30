@@ -1,52 +1,32 @@
-;; Minimal Slice 0 policy: walking skeleton
-;; One confined service (sshd) in permissive mode
-;; nix_sel_unlabeled_t catch-all for store paths not in side-map
+;; Minimal Slice 0 SELinux CIL policy
 
-;; Policy version
-(policycap open_perms)
+(handleunknown allow)
+(mls true)
 
-;; Classes and permissions (minimal)
-(class file (read write open getattr setattr create unlink))
-(class dir (read write open getattr setattr add_name remove_name))
-(class process (signal signull sigkill sigstop))
-(class unix_stream_socket (read write connect listen accept))
-(class capability (setuid setgid net_bind_service))
+(sid kernel)
+(sidorder (kernel))
 
-;; Attribute (grouping for rules)
-(attribute domain)
-(attribute file_type)
+(category c0)
+(categoryorder (c0))
 
-;;Types: catch-all for unlabeled store paths
-(type nix_sel_unlabeled_t)
-(typeattributeset file_type (nix_sel_unlabeled_t))
+(sensitivity s0)
+(sensitivityorder (s0))
 
-;; Types: system files
-(type nix_sel_system_t)
-(typeattributeset file_type (nix_sel_system_t))
+(sensitivitycategory s0 (c0))
 
-;; Types: sshd domain
-(type nix_sel_sshd_t)
-(typeattributeset domain (nix_sel_sshd_t))
+(level low (s0))
+(levelrange low_low (low low))
 
-;; Permissive for sshd domain in Slice 0
-(permissive nix_sel_sshd_t)
+(block nix_sel
+  (class file (read write open getattr))
+  (class process (signal))
+  (classorder (file process))
 
-;; sshd can read its own files
-(allow nix_sel_sshd_t nix_sel_system_t (file (read open getattr)))
+  (type nix_sel_sshd_t)
+  (type nix_sel_unlabeled_t)
 
-;; sshd can read unlabeled store paths (catch-all)
-(allow nix_sel_sshd_t nix_sel_unlabeled_t (file (read open getattr)))
+  (typepermissive nix_sel_sshd_t)
 
-;; sshd can use basic capabilities (net_bind_service for port binding)
-(allow nix_sel_sshd_t self (capability (net_bind_service setuid setgid)))
-
-;; sshd can use unix sockets
-(allow nix_sel_sshd_t nix_sel_sshd_t (unix_stream_socket (read write connect listen accept)))
-
-;; sshd can signal itself
-(allow nix_sel_sshd_t self (process (signal)))
-
-;; Catch-all: unlabeled is never allowed to write to confined paths
-;; (neverallow nix_sel_unlabeled_t nix_sel_sshd_t (file (write)))
-
-;; Transitioning from init to sshd domain happens at service launch via systemd SELinuxContext=
+  (allow nix_sel_sshd_t nix_sel_unlabeled_t (file (read open getattr)))
+  (allow nix_sel_sshd_t self (process (signal)))
+)
