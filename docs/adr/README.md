@@ -35,3 +35,4 @@ What gets easier, what gets harder, what must be revisited later.
 | 0001 | Side-map integrity | Accepted | Phase 2 |
 | 0002 | AVC redaction policy | Accepted | Phase 3 |
 | 0003 | Policy input pinning | Accepted | Phase 1 |
+| 0004 | SELinux-enabled kernel and systemd | Accepted | Phase 1 |

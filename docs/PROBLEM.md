@@ -2,9 +2,12 @@
 
 ## Summary
 
-Enabling SELinux in the kernel is easy. Making it **correct, fast, and
-declarative** on NixOS is hard because NixOS does not look like Fedora or RHEL
-at the filesystem layer.
+On distros whose kernels already include SELinux, enabling the LSM looks
+easy. On **stock NixOS** the kernel ships without `CONFIG_SECURITY_SELINUX`,
+so a real permissive demo also needs a SELinux-enabled kernel and
+SELinux-aware systemd (ADR-0004). Making SELinux **correct, fast, and
+declarative** with an immutable store remains hard either way — NixOS does
+not look like Fedora or RHEL at the filesystem layer.
 
 ## Issue 1 — The Nix store (primary)
 

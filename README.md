@@ -2,14 +2,18 @@
 
 Nix-native SELinux for NixOS: a phased approach to bringing SELinux to immutable systems.
 
-> **Status: Phase 1 / Slice 0 (walking skeleton)**. Permissive-mode demo available; production use not recommended.
-> **Experimental / under development.** This is a proof-of-concept; breaking changes expected.
+> **Status: Phase 1 in progress** (Slices 0–1 landed; real LSM activation via
+> SELinux-enabled kernel in flight — see [issue #4](https://github.com/jdnitrap/nix-sel/issues/4)
+> and [ADR-0004](docs/adr/0004-selinux-enabled-kernel.md)).
+> **Experimental.** Not for production. Breaking changes expected.
 
 ## Why this exists
 
 SELinux on NixOS is still experimental. Several out-of-tree efforts explore
-different approaches. The hard problem is not enabling the LSM — it is making
-**labels and policy coexist with an immutable, content-addressed `/nix/store`**.
+different approaches. The hard problem is not only turning on an LSM — it is
+making **labels and policy coexist with an immutable, content-addressed
+`/nix/store`**, and (on stock NixOS) shipping a **kernel and systemd that
+actually include SELinux**.
 
 `nix-sel` captures one coherent design:
 
@@ -22,28 +26,41 @@ different approaches. The hard problem is not enabling the LSM — it is making
 
 ## Try the demo
 
-Build and run the Slice 0 demo VM (permissive mode, sshd confined):
+Requires a flake checkout with `flake.lock` (nixpkgs **nixos-26.11**).
 
 ```bash
 nix build .#nixosConfigurations.demo.config.system.build.vm
-./result/bin/run-nixos-vm
 ```
 
-The VM runs QEMU locally with sshd available on port 2222 (host). SELinux starts in permissive mode; confined domains log denials to audit log without blocking access.
+**First build after enabling SELinux in the module compiles a custom kernel.**
+That can take a long time; later builds reuse the Nix store cache (ADR-0004).
 
-To verify: `ssh -p 2222 root@localhost` (password: nix-sel), then `getenforce` and `ausearch -k denials`.
+Run headless with SSH port-forward (typical lab/tmux host):
+
+```bash
+export QEMU_OPTS='-nographic'
+export QEMU_NET_OPTS='hostfwd=tcp::2222-:22'
+./result/bin/run-*-vm
+```
+
+- SSH: `ssh -p 2222 root@localhost` (password `nix-sel`, or the demo pubkey if configured)
+- **Kernel truth:** `cat /sys/fs/selinux/enforce` → expect `0` in permissive
+- Also: `getenforce`, `nix-sel-status`, `systemctl is-active sshd`
+
+If `/sys/fs/selinux` is missing, the LSM is not active (config files alone are not enough).
 
 ## Status helper
 
-When `nixSel.enable = true`, the `nix-sel-status` helper is available on `PATH`:
+When `nixSel.enable = true`, `nix-sel-status` is on `PATH`:
 
 ```bash
 nix-sel-status
 ```
 
-Shows current SELinux mode (from `getenforce` or config), policy type, and policy store location.
+Reports kernel enforce (selinuxfs), `getenforce` when available, and the policy store path.
 
-**Flake lock: Intentional.** Security policy reproducibility requires pinned nixpkgs, not floating channels. See `docs/IMPL_NOTES.md`.
+**Flake lock: intentional.** Policy reproducibility requires pinned nixpkgs.
+See `docs/IMPL_NOTES.md` and ADR-0003.
 
 ## Docs
 
@@ -51,18 +68,19 @@ Shows current SELinux mode (from `getenforce` or config), policy type, and polic
 |-----|----------|
 | [roadmap.md](roadmap.md) | Phased plan (Phase 0–6) aligned with DESIGN.md vertical slices |
 | [docs/PROBLEM.md](docs/PROBLEM.md) | Main issues (store, relabel cost, systemd, policy scale, daemon) |
-| [docs/DESIGN.md](docs/DESIGN.md) | Proposed architecture: vertical slices first, horizontal concerns second |
-| [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | Adversary classes, assets, provisional decisions |
+| [docs/DESIGN.md](docs/DESIGN.md) | Architecture: vertical slices first, horizontal concerns second |
+| [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | Adversary classes, assets, gate decisions |
 | [docs/RELATED.md](docs/RELATED.md) | Related repos and how this differs |
-| [docs/adr/](docs/adr/) | Architecture decision records; gate ADRs 0001–0003 accepted |
-| [docs/STYLE.md](docs/STYLE.md) | Writing and code rules: KISS, modularity, human-readable, idiot test |
-| [docs/IMPL_NOTES.md](docs/IMPL_NOTES.md) | Implementation session notes (toolchain, runtime, format choices) |
+| [docs/adr/](docs/adr/) | ADRs; gate 0001–0003 accepted; 0004 SELinux kernel/systemd |
+| [docs/STYLE.md](docs/STYLE.md) | Writing and code rules |
+| [docs/IMPL_NOTES.md](docs/IMPL_NOTES.md) | Toolchain, VM-not-container, kernel compile cost |
+| [docs/AGENT_WORKFLOW.md](docs/AGENT_WORKFLOW.md) | Claude builds / Grok reviews handshake |
 
 ## Non-goals (for now)
 
 - Replacing AppArmor as the default MAC story for general NixOS users
 - Fine-grained desktop policy comparable to Fedora targeted on day one
-- Production-ready enforcement (Slice 1 is permissive-only walking skeleton)
+- Production-ready enforcement (Phase 1 stays permissive-focused)
 
 ## License
 

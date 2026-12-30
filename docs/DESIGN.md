@@ -61,14 +61,14 @@ Policy = derivation (refpolicy or Fedora base + NixOS overlay)
 
 The smallest system that proves the LSM hook works on NixOS:
 
-- Hand-written policy file in **CIL** (Common Intermediate Language), compiled
-  with `secilc` (the CIL compiler from the SELinux userspace tools) from
-  refpolicy's CIL output. CIL is the format modern
-  refpolicy builds consume directly and round-trips cleanly through Nix
-  derivations — not m4 refpolicy sources, not raw TE. If implementation
-  proves CIL wrong for the NixOS overlay, that divergence gets its own ADR.
+- Hand-written **CIL** under `policy/`, compiled with in-repo `secilc`
+  (SELinux userspace 3.11). Not m4, not raw TE. nixpkgs may lack a top-level
+  `secilc` attribute; packaging it in-tree is intentional for Phase 1.
+- **ADR-0004:** stock NixOS kernels lack SELinux — enable via
+  `boot.kernelPatches` / `structuredExtraConfig`, and use
+  `systemd.override { withSelinux = true; }`, so `/sys/fs/selinux` can exist.
 - One confined service (sshd) in permissive mode
-- Boot a demo VM, confirm the domain loads and AVCs appear in the log
+- Boot a demo VM; prove LSM with `/sys/fs/selinux/enforce` (not config alone)
 - No side-map, no delta labeling, no abstractions
 
 **Clarification on `nix_sel_unlabeled_t` in slice 0:** Slice 0 has no side-map,

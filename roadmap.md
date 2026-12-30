@@ -2,10 +2,12 @@
 
 North-star plan for Nix-native SELinux on NixOS.
 
-This repository is **docs-first**. Implementation starts in a later dedicated
-session. Detailed design lives in `docs/DESIGN.md`; problems in `docs/PROBLEM.md`;
+Detailed design lives in `docs/DESIGN.md`; problems in `docs/PROBLEM.md`;
 threat model in `docs/THREAT_MODEL.md`; decisions in `docs/adr/`;
 writing and code rules in `docs/STYLE.md`.
+
+**Phase 0 paper is done. Phase 1 implementation is in progress** (Slices 0–1
+landed; LSM/kernel activation tracked in issue #4 and ADR-0004).
 
 **This file at the repo root is canonical.** `docs/ROADMAP.md` is retired.
 
@@ -34,8 +36,8 @@ patterns are **horizontal widenings** — they improve authoring and packaging
 across slices but are not themselves build steps.
 
 ```
-Phase 0 (now)     paper only
-Phase 1           skeleton + permissive VM
+Phase 0 (done)    paper + gate ADRs
+Phase 1 (active)  skeleton + permissive VM + real LSM
 Phase 2           label side-map + incremental switch
 Phase 3           service domains (narrow enforcing)
 Phase 4           policy profiles
@@ -45,7 +47,7 @@ Phase 6           ecosystem (consumer API, docs polish)
 
 ---
 
-## Phase 0 — Paper (current)
+## Phase 0 — Paper (done)
 
 **Goal:** Capture the bet so a future session does not re-derive it from scratch.
 
@@ -68,11 +70,9 @@ Phase 6           ecosystem (consumer API, docs polish)
 
 ## Gate between Phase 0 and Phase 1
 
-Before any Phase 1 code, **all three ADRs must be accepted** (status flipped
-from proposed to accepted in `docs/adr/`) and the unlabeled-domain note must
-exist in `docs/DESIGN.md`. The gate is enforced by the absence of Phase 1
-code in this repo — there is no `flake.nix`, no module, no VM target. A
-session that starts Phase 1 code without accepted ADRs is out of process.
+Before Phase 1 code, **ADRs 0001–0003** had to be accepted and the unlabeled
+domain note had to exist in `docs/DESIGN.md`. That gate was cleared
+2026-12-29; Phase 1 code followed.
 
 Gate items (accepted 2026-12-29):
 
@@ -81,27 +81,28 @@ Gate items (accepted 2026-12-29):
 - [x] ADR-0003 policy input pinning — status: accepted
 - [x] `nix_sel_unlabeled_t` catch-all domain semantics documented in DESIGN.md
 
-## Phase 1 — Skeleton
+## Phase 1 — Skeleton (active)
 
 **Goal:** A flake that boots SELinux in **permissive** mode in a VM with a
-minimal declarative policy derivation.
+minimal declarative policy derivation and a **real** LSM (`/sys/fs/selinux`).
 
-- [ ] `flake.nix` exporting `nixosModules.nix-sel` (name TBD)
-- [ ] Wire LSM / SELinux enable through current NixOS options
-- [ ] Minimal **policy-as-derivation** (build fails on invalid policy)
-- [ ] `nixosConfigurations.demo` + `build-vm` path
-- [ ] Status helper (`sestatus` / mode reporting)
-- [ ] README: how to try the VM; explicit "experimental / permissive only"
+- [x] `flake.nix` exporting `nixosModules` + packages/checks
+- [x] Minimal **policy-as-derivation** (CIL → binary via in-repo `secilc`)
+- [x] Invalid policy fails closed (`checks.invalid-policy`)
+- [x] `nixosConfigurations.demo` + `system.build.vm` path
+- [x] Status helper (`nix-sel-status`)
+- [x] README: how to try the VM; experimental banner
+- [x] ADR-0004: SELinux-enabled kernel + systemd `withSelinux`
+- [ ] Wire/prove LSM in guest: `/sys/fs/selinux/enforce` is `0` (issue #4)
+- [ ] Demo runbook validated end-to-end (headless + hostfwd)
 
-** policy format for slice 0:** CIL (Common Intermediate Language) via a
-checked-in `.cil` file compiled with `secilc` from refpolicy's CIL output.
-Not m4 refpolicy sources, not raw TE — CIL is the format `secilc` and
-modern refpolicy builds consume directly, and it round-trips cleanly through
-Nix derivations. This choice is recorded here so slice 0 has no ambiguity;
-if implementation reveals CIL is wrong for the NixOS overlay, that divergence
-gets its own ADR.
+**Policy format for slices 0–1:** hand-written CIL under `policy/`, compiled
+with in-repo `pkgs/secilc.nix` (SELinux userspace 3.11). Not m4 refpolicy
+sources, not raw TE. nixpkgs on this pin has no top-level `secilc` attribute.
 
-**Exit criteria:** Demo VM boots permissive; policy is a build product; no claim of production readiness.
+**Exit criteria:** Demo VM boots with selinuxfs present and permissive
+(`enforce=0` or equivalent); policy is a build product; no claim of
+production readiness.
 
 **Depends on:** Phase 0 + gate.
 
@@ -202,14 +203,11 @@ gets its own ADR.
 
 ## Suggested session order
 
-When picking this up in a dedicated Grok session:
-
-1. Re-read `docs/PROBLEM.md` + `docs/DESIGN.md` + `docs/THREAT_MODEL.md` + `docs/STYLE.md` + this file
-2. Skim `docs/RELATED.md` for fresher upstream/out-of-tree state
-3. Accept the three Phase 0→1 gate ADRs (flip status to accepted)
-4. Start **Phase 1** only; resist jumping to desktop enforcing policy
-5. Record ADRs in `docs/adr/` when implementation diverges from `docs/DESIGN.md`
-6. Apply `docs/STYLE.md` to every new doc and every line of code from day one
+1. Re-read `docs/PROBLEM.md` + `docs/DESIGN.md` + `docs/THREAT_MODEL.md` + `docs/STYLE.md` + this file + `docs/IMPL_NOTES.md`
+2. Skim open GitHub issues (especially Phase 1 exit / issue #4)
+3. Finish Phase 1 exit (guest selinuxfs proof) before Slice 2
+4. Record ADRs when implementation diverges from `docs/DESIGN.md`
+5. Apply `docs/STYLE.md` to every new doc and every line of code
 
 ---
 
@@ -217,8 +215,8 @@ When picking this up in a dedicated Grok session:
 
 | Phase | Theme | State |
 |-------|--------|-------|
-| 0 | Paper | **Current** |
-| 1 | Skeleton + permissive VM | Not started |
+| 0 | Paper | **Done** |
+| 1 | Skeleton + permissive VM + real LSM | **In progress** |
 | 2 | Label side-map | Not started |
 | 3 | Service domains | Not started |
 | 4 | Policy profiles | Not started |

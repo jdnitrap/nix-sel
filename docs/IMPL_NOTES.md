@@ -1,38 +1,45 @@
-# Implementation notes (for the coding session)
+# Implementation notes
 
-Captured 2026-12-29 from the design discussion. Read before starting Phase 1.
+Living notes for coding sessions. Update when reality diverges from plan.
 
 ## Toolchain
 
-- **flake.lock: keep it.** Unlike `basic` / `testnix` (which ride nixos-26.05
-  with no lock on purpose), nix-sel pins nixpkgs via flake.lock. A security
-  project's policy hash must be reproducible across machines — same inputs,
-  same policy derivation output, same content hash. Do not "fix" this back to
-  no-lock; that divergence is intentional and documented here.
-- Document the lock decision in one line in README.md so future sessions do
-  not treat it as an oversight.
+- **flake.lock: keep it.** nix-sel pins nixpkgs (currently **nixos-26.11**).
+  A security project's policy hash must be reproducible — same inputs, same
+  policy derivation. Do not drop the lock.
+- Document the lock decision in README so it is not treated as an oversight.
+- **CIL + in-repo `secilc`:** Slice 0/1 policy is hand-written CIL under
+  `policy/`, compiled with `pkgs/secilc.nix` (SELinux userspace 3.11 tarball).
+  nixpkgs has no top-level `secilc` attribute on this pin. Not m4, not raw TE.
 
 ## Runtime: VM, not container
 
-- Slice 0's demo target is a **NixOS VM** (`nixos-rebuild build-vm`), not a
-  container.
-- SELinux is a Linux Security Module. It hooks the kernel's security hooks
-  per-namespace-tree; a container shares the **host's** SELinux policy and
-  enforcement state, which makes a permissive container demo meaningless —
-  it would report the host's mode, not the guest's.
-- The VM gives an isolated kernel where permissive mode, AVC collection, and
-  the CIL policy load can be observed without contaminating or being
-  contaminated by the host.
+- Demo target is a **NixOS VM** (`nixosConfigurations.demo` → `system.build.vm`).
+- SELinux is an LSM. A container shares the host's SELinux state; a permissive
+  container demo would report the host, not the guest.
+- Use headless QEMU in labs: `QEMU_OPTS=-nographic` and
+  `QEMU_NET_OPTS=hostfwd=tcp::2222-:22` (see README).
 
-## Slice 0 policy format (reiterated)
+## Kernel and systemd (ADR-0004)
 
-- CIL via `secilc`, from refpolicy's CIL output. Not m4, not raw TE.
-- If implementation proves CIL wrong for the NixOS overlay, file an ADR —
-  do not silently switch.
+- Stock NixOS kernels **lack** `CONFIG_SECURITY_SELINUX`. Enabling SELinux
+  requires `boot.kernelPatches` / `structuredExtraConfig` (module does this).
+- That forces a **full kernel compile** the first time; Nix caches afterward.
+- `systemd` must be `override { withSelinux = true; }` so policy can load.
+- **Success proof:** `/sys/fs/selinux/enforce` exists (e.g. `0` permissive).
+  `/etc/selinux/config` alone is not proof the LSM is active.
+- SELinux cannot be a loadable module (`bool` Kconfig, not tristate).
 
-## Session order (from roadmap, repeated)
+## Checks and helpers
 
-1. Re-read PROBLEM, DESIGN, THREAT_MODEL, STYLE, roadmap
-2. Accept the three gate ADRs
-3. Phase 1 only — resist scope creep into desktop policy
-4. Apply STYLE.md to every line of code from day one
+- Invalid CIL: `checks.invalid-policy` (inverted check — succeeds when
+  `secilc` fails on `policy/testdata/invalid.cil`).
+- `nix-sel-status`: packaged with `writeShellScriptBin`; reports selinuxfs
+  and policy store.
+
+## Session habits
+
+1. Re-read PROBLEM, DESIGN, THREAT_MODEL, STYLE, roadmap, open ADRs
+2. One GitHub issue per slice/task; live signals on tmux bus
+3. Builder does not commit/push; reviewer commits after PASS
+4. Resist Slice 2+ until Phase 1 exit (guest LSM evidence) is real
