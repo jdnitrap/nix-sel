@@ -42,8 +42,8 @@ in
 
     system.activationScripts = {
       selinux-policy-install = lib.mkIf (cfg.mode != "disabled") ''
-        mkdir -p /etc/selinux/nix-sel
-        cp ${nix-sel-policy}/etc/selinux/nix-sel/* /etc/selinux/nix-sel/
+        mkdir -p /etc/selinux/nix-sel/policy
+        cp ${nix-sel-policy}/etc/selinux/nix-sel/policy/* /etc/selinux/nix-sel/policy/
         chmod -R u+rX /etc/selinux/nix-sel
       '';
     };

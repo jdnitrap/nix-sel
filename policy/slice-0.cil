@@ -16,17 +16,17 @@
 (attribute domain)
 (attribute file_type)
 
-;; Types: catch-all for unlabeled store paths
+;;Types: catch-all for unlabeled store paths
 (type nix_sel_unlabeled_t)
-(typeattribute nix_sel_unlabeled_t file_type)
+(typeattributeset file_type (nix_sel_unlabeled_t))
 
 ;; Types: system files
 (type nix_sel_system_t)
-(typeattribute nix_sel_system_t file_type)
+(typeattributeset file_type (nix_sel_system_t))
 
 ;; Types: sshd domain
 (type nix_sel_sshd_t)
-(typeattribute nix_sel_sshd_t domain)
+(typeattributeset domain (nix_sel_sshd_t))
 
 ;; Permissive for sshd domain in Slice 0
 (permissive nix_sel_sshd_t)

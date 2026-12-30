@@ -13,7 +13,10 @@
       in
       {
         packages = {
-          selinux-policy = pkgs.callPackage ./pkgs/selinux-policy.nix { };
+          secilc = pkgs.callPackage ./pkgs/secilc.nix { };
+          selinux-policy = pkgs.callPackage ./pkgs/selinux-policy.nix {
+            secilc = pkgs.callPackage ./pkgs/secilc.nix { };
+          };
         };
 
         devShells.default = pkgs.mkShell {
