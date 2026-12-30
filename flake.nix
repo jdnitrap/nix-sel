@@ -18,12 +18,16 @@
             secilc = pkgs.callPackage ./pkgs/secilc.nix { };
           };
           nix-sel-status = pkgs.writeShellScriptBin "nix-sel-status" (builtins.readFile ./pkgs/nix-sel-status.sh);
+          nix-sel-avc-summary = pkgs.writeShellScriptBin "nix-sel-avc-summary" (builtins.readFile ./pkgs/nix-sel-avc-summary.sh);
           nix-sel-label-map = pkgs.callPackage ./pkgs/side-map-tools.nix { };
         };
 
         checks = {
           invalid-policy = pkgs.callPackage ./pkgs/invalid-policy-check.nix {
             secilc = pkgs.callPackage ./pkgs/secilc.nix { };
+          };
+          avc-redaction = pkgs.callPackage ./pkgs/avc-redaction-check.nix {
+            nix-sel-avc-summary = self.packages.${system}.nix-sel-avc-summary;
           };
         };
 

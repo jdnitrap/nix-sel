@@ -1,5 +1,6 @@
 #!/bin/bash
 # nix-sel-status: report SELinux mode and nix-sel policy path
+# See also: nix-sel-avc-summary (pipe journalctl AVCs with: journalctl -k -b | grep avc | nix-sel-avc-summary)
 
 set -e
 

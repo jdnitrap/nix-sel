@@ -140,9 +140,9 @@ production readiness.
 - [x] Hard sshd domain enforcing (issue #10; AVC-driven single signull allow; SSH verified)
 - [x] nginx labeled under enforce=1 with `typepermissive` interim (issue #11; curl OK in `nix_sel_nginx_t`)
 - [x] Hard nginx domain enforcing (issue #12; drop `typepermissive`; curl HTTP 200 in `nix_sel_nginx_t`; sshd non-regression)
-- [ ] AVC denial summary usable by humans (and later by other tools)
+- [x] AVC denial summary usable by humans (and later by other tools) (issue #13)
 - [ ] Mutable path labeling for `/var`, sockets, etc. those services need
-- [ ] AVC log redaction before any cross-user exposure (per ADR-0002)
+- [x] AVC log redaction before any cross-user exposure (per ADR-0002) (issue #13)
 - [ ] Per-service MCS categories (Android-derived)
 
 **Exit criteria:** At least two services meaningfully confined in enforcing without bricking the demo VM.

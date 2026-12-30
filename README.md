@@ -6,7 +6,7 @@ Nix-native SELinux for NixOS: a phased approach to bringing SELinux to immutable
 > - Phase 1: SELinux LSM up (custom kernel + systemd), permissive guest proof — [#4](https://github.com/jdnitrap/nix-sel/issues/4), [ADR-0004](docs/adr/0004-selinux-enabled-kernel.md)
 > - Phase 2: Side-map write-path (delta/GC/integrity) guest-proven (~586 paths) — [#5](https://github.com/jdnitrap/nix-sel/issues/5)/[#6](https://github.com/jdnitrap/nix-sel/issues/6); benchmarks still open
 > - Phase 3: `sshd` + `nginx` **hard-enforced** under global `enforcing=1` — [#7](https://github.com/jdnitrap/nix-sel/issues/7)–[#12](https://github.com/jdnitrap/nix-sel/issues/12)
-> - Next: AVC summary / mutable paths / MCS; FUSE deferred to Slice 4
+> - Next: mutable paths / MCS; FUSE deferred to Slice 4
 > **Experimental.** Not for production. Breaking changes expected.
 
 ## Why this exists
@@ -52,15 +52,18 @@ export QEMU_NET_OPTS='hostfwd=tcp::2222-:22'
 
 If `/sys/fs/selinux` is missing, the LSM is not active (config files alone are not enough).
 
-## Status helper
+## Status helpers
 
-When `nixSel.enable = true`, `nix-sel-status` is on `PATH`:
+When `nixSel.enable = true`, `nix-sel-status` and `nix-sel-avc-summary` are on `PATH`:
 
 ```bash
-nix-sel-status
+nix-sel-status       # Kernel enforce mode and policy installation
+nix-sel-avc-summary  # Summarize AVC denials (redacted by default, see docs/TOOLS.md)
 ```
 
-Reports kernel enforce (selinuxfs), `getenforce` when available, and the policy store path.
+`nix-sel-status` reports kernel enforce (selinuxfs), `getenforce` when available, and the policy store path.
+
+`nix-sel-avc-summary` processes audit logs (pipe `journalctl -k -b | grep avc | nix-sel-avc-summary`) with redaction of store hashes and sensitive fields by default; use `--raw` for unredacted output (root-only context). See [docs/TOOLS.md](docs/TOOLS.md).
 
 **Flake lock: intentional.** Policy reproducibility requires pinned nixpkgs.
 See `docs/IMPL_NOTES.md` and ADR-0003.
