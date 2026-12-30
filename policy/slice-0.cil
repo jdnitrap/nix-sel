@@ -26,6 +26,9 @@
 (type nix_sel_sshd_t)
 (type nix_sel_unlabeled_t)
 
+;; Bounded transitions
+(typebounds nix_sel_unlabeled_t nix_sel_sshd_t)
+
 ;; User-role associations
 (userrole system_u system_r)
 (userrole system_u object_r)
@@ -37,16 +40,25 @@
 
 ;; SID definitions with initial contexts
 (sid kernel)
-(sidorder (kernel))
+(sid security)
+(sid unlabeled)
+(sidorder (kernel security unlabeled))
 (sidcontext kernel (system_u system_r nix_sel_unlabeled_t low_low))
+(sidcontext security (system_u object_r nix_sel_unlabeled_t low_low))
+(sidcontext unlabeled (system_u object_r nix_sel_unlabeled_t low_low))
 
 ;; Access classes
-(class file (read write open getattr))
-(class process (signal))
+(class file (read write open getattr execute execute_no_trans entrypoint map))
+(class process (transition dyntransition signal))
 (classorder (file process))
 
 ;; Permissions
 (typepermissive nix_sel_sshd_t)
+(typepermissive nix_sel_unlabeled_t)
 
-(allow nix_sel_sshd_t nix_sel_unlabeled_t (file (read open getattr)))
+(allow nix_sel_unlabeled_t nix_sel_sshd_t (process (transition dyntransition)))
+(allow nix_sel_unlabeled_t self (process (signal)))
+(allow nix_sel_unlabeled_t nix_sel_unlabeled_t (file (read open getattr execute execute_no_trans entrypoint map)))
+;; child allows must be subset of parent — mirror entrypoint/signal; OK to keep:
 (allow nix_sel_sshd_t self (process (signal)))
+(allow nix_sel_sshd_t nix_sel_unlabeled_t (file (read open getattr execute entrypoint map)))

@@ -21,3 +21,10 @@
 **Trade-off:** Labels are not ready during early boot (systemd dependencies run after service). This is acceptable for Slice 2 (permissive mode, no enforcement). Once Slice 3 adds confinement, services that need labels can depend on `nix-sel-side-map.service`.
 
 **Benefit:** Clean separation of concerns; nix database availability guaranteed; tool PATH easily controlled via systemd unit.
+
+## Slice 3 — sshd domain (issue #7)
+
+- Minimal CIL must define `process` `{transition,dyntransition}` or the kernel rejects policy load.
+- Initial SIDs need at least `kernel`, `security`, `unlabeled` or systemd freezes (`unrecognized SID`).
+- systemd `SELinuxContext=` uses `security_bounded_transition`; requires `(typebounds parent child)` and child allows ⊆ parent.
+- Guest proof: `sshd` runs as `system_u:system_r:nix_sel_sshd_t:s0` with SSH working (permissive).
