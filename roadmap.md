@@ -93,8 +93,8 @@ minimal declarative policy derivation and a **real** LSM (`/sys/fs/selinux`).
 - [x] Status helper (`nix-sel-status`)
 - [x] README: how to try the VM; experimental banner
 - [x] ADR-0004: SELinux-enabled kernel + systemd `withSelinux`
-- [ ] Wire/prove LSM in guest: `/sys/fs/selinux/enforce` is `0` (issue #4)
-- [ ] Demo runbook validated end-to-end (headless + hostfwd)
+- [x] Wire/prove LSM in guest: `/sys/fs/selinux/enforce` is `0` (issue #4)
+- [x] Demo runbook validated end-to-end (headless + hostfwd)
 
 **Policy format for slices 0–1:** hand-written CIL under `policy/`, compiled
 with in-repo `pkgs/secilc.nix` (SELinux userspace 3.11). Not m4 refpolicy
@@ -216,7 +216,7 @@ production readiness.
 | Phase | Theme | State |
 |-------|--------|-------|
 | 0 | Paper | **Done** |
-| 1 | Skeleton + permissive VM + real LSM | **In progress** |
+| 1 | Skeleton + permissive VM + real LSM | **Done** (exit evidence 2026-12-29) |
 | 2 | Label side-map | Not started |
 | 3 | Service domains | Not started |
 | 4 | Policy profiles | Not started |

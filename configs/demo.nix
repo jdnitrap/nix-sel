@@ -18,6 +18,9 @@
   services.openssh.settings.PasswordAuthentication = true;
 
   users.users.root.password = "nix-sel";
+  users.users.root.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILwAQFLSLVJAYaq2wunLX8WzELdQUucxpPREZnAXqnHm nix-sel-demo"
+  ];
 
   system.stateVersion = "26.11";
 }

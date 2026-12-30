@@ -2,9 +2,9 @@
 
 Nix-native SELinux for NixOS: a phased approach to bringing SELinux to immutable systems.
 
-> **Status: Phase 1 in progress** (Slices 0–1 landed; real LSM activation via
-> SELinux-enabled kernel in flight — see [issue #4](https://github.com/jdnitrap/nix-sel/issues/4)
-> and [ADR-0004](docs/adr/0004-selinux-enabled-kernel.md)).
+> **Status: Phase 1 exit met** (Slices 0–1; guest `/sys/fs/selinux/enforce=0`
+> proven — see [issue #4](https://github.com/jdnitrap/nix-sel/issues/4) and
+> [ADR-0004](docs/adr/0004-selinux-enabled-kernel.md)). Next: Phase 2 side-map.
 > **Experimental.** Not for production. Breaking changes expected.
 
 ## Why this exists
