@@ -112,16 +112,18 @@ production readiness.
 
 **Goal:** Stop fighting immutable `/nix/store`; make generation switch cheap enough to live with.
 
-- [ ] ADR: overlay/metacopy vs virtual metadata vs hybrid (benchmark-driven)
-- [ ] Label DB outside the store (e.g. `/var/lib/nix-sel`)
-- [ ] Label **closures**, not the whole disk
-- [ ] On switch: label only `new closure − old closure`
-- [ ] GC labels for dead store paths
-- [ ] Rollback story for label DB vs NixOS generation
+- [x] ADR: overlay/metacopy vs virtual metadata vs hybrid (ADR-0005 Proposed — hybrid write-time staging; benchmarks deferred)
+- [x] Label DB outside the store (e.g. `/var/lib/nix-sel`) — JSON map + sha256 (Slice 2 foundation)
+- [x] Label **closures**, not the whole disk
+- [x] On switch: label only `new closure − old closure`
+- [x] GC labels for dead store paths
+- [x] Rollback story for label DB vs NixOS generation (converge via delta+GC; ADR-0005)
 - [ ] Benchmarks: boot, switch, store-heavy build vs plain NixOS
-- [ ] Side-map integrity check (hash-on-write, per ADR-0001)
+- [x] Side-map integrity check (hash-on-write, per ADR-0001)
+- [ ] Read-time label serving (overlay/FUSE) — Slice 4 / deferred by ADR-0005
 
 **Exit criteria:** Documented mechanism + numbers; switch does not require full-store relabel.
+**Slice 2 foundation (issue #5):** write-path side-map landed; serving + benchmarks still open.
 
 **Depends on:** Phase 1.
 
@@ -217,7 +219,7 @@ production readiness.
 |-------|--------|-------|
 | 0 | Paper | **Done** |
 | 1 | Skeleton + permissive VM + real LSM | **Done** (exit evidence 2026-12-29) |
-| 2 | Label side-map | Not started |
+| 2 | Label side-map | **In progress** (Slice 2 foundation) |
 | 3 | Service domains | Not started |
 | 4 | Policy profiles | Not started |
 | 5 | Daemon hooks | Not started |

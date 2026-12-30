@@ -9,6 +9,8 @@ let
 in
 
 {
+  imports = [ ./side-map.nix ];
+
   options.nixSel = with lib; {
     enable = mkOption {
       type = types.bool;

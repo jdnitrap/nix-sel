@@ -18,6 +18,7 @@
             secilc = pkgs.callPackage ./pkgs/secilc.nix { };
           };
           nix-sel-status = pkgs.writeShellScriptBin "nix-sel-status" (builtins.readFile ./pkgs/nix-sel-status.sh);
+          nix-sel-label-map = pkgs.callPackage ./pkgs/side-map-tools.nix { };
         };
 
         checks = {

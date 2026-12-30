@@ -4,6 +4,7 @@
   nixSel = {
     enable = true;
     mode = "permissive";
+    sideMap.enable = true;
   };
 
   boot.loader.grub.enable = false;
