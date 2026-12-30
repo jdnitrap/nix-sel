@@ -1,0 +1,23 @@
+{ ... }:
+
+{
+  nixSel = {
+    enable = true;
+    mode = "permissive";
+  };
+
+  boot.loader.grub.enable = false;
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = false;
+
+  networking.hostName = "nix-sel-demo";
+  networking.firewall.enable = false;
+
+  services.openssh.enable = true;
+  services.openssh.settings.PermitRootLogin = "yes";
+  services.openssh.settings.PasswordAuthentication = true;
+
+  users.users.root.password = "nix-sel";
+
+  system.stateVersion = "24.05";
+}

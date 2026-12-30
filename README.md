@@ -1,11 +1,9 @@
 # nix-sel
 
-**Documentation only** for bringing SELinux to NixOS in a Nix-native way.
+Nix-native SELinux for NixOS: a phased approach to bringing SELinux to immutable systems.
 
-This repository holds design notes, problem analysis, and a phased plan.
-Implementation is intentionally deferred to a later dedicated session.
-
-> Status: **design / paper**. No modules, packages, or enforcing demos yet.
+> **Status: Phase 1 / Slice 0 (walking skeleton)**. Permissive-mode demo available; production use not recommended.
+> **Experimental / under development.** This is a proof-of-concept; breaking changes expected.
 
 ## Why this exists
 
@@ -22,6 +20,21 @@ different approaches. The hard problem is not enabling the LSM — it is making
 - Optional later **nix-daemon** integration
 - Ship **permissive → narrow enforcing → broader profiles**, not all-or-nothing
 
+## Try the demo
+
+Build and run the Slice 0 demo VM (permissive mode, sshd confined):
+
+```bash
+nix build .#nixosConfigurations.demo.config.system.build.vm
+./result/bin/run-nixos-vm
+```
+
+The VM runs QEMU locally with sshd available on port 2222 (host). SELinux starts in permissive mode; confined domains log denials to audit log without blocking access.
+
+To verify: `ssh -p 2222 root@localhost` (password: nix-sel), then `getenforce` and `ausearch -k denials`.
+
+**Flake lock: Intentional.** Security policy reproducibility requires pinned nixpkgs, not floating channels. See `docs/IMPL_NOTES.md`.
+
 ## Docs
 
 | Doc | Contents |
@@ -33,6 +46,7 @@ different approaches. The hard problem is not enabling the LSM — it is making
 | [docs/RELATED.md](docs/RELATED.md) | Related repos and how this differs |
 | [docs/adr/](docs/adr/) | Architecture decision records; gate ADRs 0001–0003 accepted |
 | [docs/STYLE.md](docs/STYLE.md) | Writing and code rules: KISS, modularity, human-readable, idiot test |
+| [docs/IMPL_NOTES.md](docs/IMPL_NOTES.md) | Implementation session notes (toolchain, runtime, format choices) |
 
 ## Non-goals (for now)
 

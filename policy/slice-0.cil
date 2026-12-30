@@ -1,0 +1,52 @@
+;; Minimal Slice 0 policy: walking skeleton
+;; One confined service (sshd) in permissive mode
+;; nix_sel_unlabeled_t catch-all for store paths not in side-map
+
+;; Policy version
+(policycap open_perms)
+
+;; Classes and permissions (minimal)
+(class file (read write open getattr setattr create unlink))
+(class dir (read write open getattr setattr add_name remove_name))
+(class process (signal signull sigkill sigstop))
+(class unix_stream_socket (read write connect listen accept))
+(class capability (setuid setgid net_bind_service))
+
+;; Attribute (grouping for rules)
+(attribute domain)
+(attribute file_type)
+
+;; Types: catch-all for unlabeled store paths
+(type nix_sel_unlabeled_t)
+(typeattribute nix_sel_unlabeled_t file_type)
+
+;; Types: system files
+(type nix_sel_system_t)
+(typeattribute nix_sel_system_t file_type)
+
+;; Types: sshd domain
+(type nix_sel_sshd_t)
+(typeattribute nix_sel_sshd_t domain)
+
+;; Permissive for sshd domain in Slice 0
+(permissive nix_sel_sshd_t)
+
+;; sshd can read its own files
+(allow nix_sel_sshd_t nix_sel_system_t (file (read open getattr)))
+
+;; sshd can read unlabeled store paths (catch-all)
+(allow nix_sel_sshd_t nix_sel_unlabeled_t (file (read open getattr)))
+
+;; sshd can use basic capabilities (net_bind_service for port binding)
+(allow nix_sel_sshd_t self (capability (net_bind_service setuid setgid)))
+
+;; sshd can use unix sockets
+(allow nix_sel_sshd_t nix_sel_sshd_t (unix_stream_socket (read write connect listen accept)))
+
+;; sshd can signal itself
+(allow nix_sel_sshd_t self (process (signal)))
+
+;; Catch-all: unlabeled is never allowed to write to confined paths
+;; (neverallow nix_sel_unlabeled_t nix_sel_sshd_t (file (write)))
+
+;; Transitioning from init to sshd domain happens at service launch via systemd SELinuxContext=

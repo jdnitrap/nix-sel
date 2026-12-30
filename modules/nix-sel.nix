@@ -1,0 +1,50 @@
+{ config, lib, pkgs, ... }:
+
+let
+  cfg = config.nixSel;
+  nix-sel-policy = pkgs.callPackage ../pkgs/selinux-policy.nix { };
+in
+
+{
+  options.nixSel = with lib; {
+    enable = mkOption {
+      type = types.bool;
+      default = false;
+      description = mdDoc ''
+        Enable nix-sel SELinux support (experimental).
+        Default disabled; set to true to load the nix-sel policy.
+      '';
+    };
+
+    mode = mkOption {
+      type = types.enum [ "disabled" "permissive" "enforcing" ];
+      default = "disabled";
+      description = mdDoc ''
+        SELinux mode: disabled (no LSM), permissive (LSM active, denials logged), or enforcing (denials blocked).
+        Slice 0 supports disabled and permissive. Enforcing requires Slice 3+.
+      '';
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    boot.kernelParams = lib.mkIf (cfg.mode != "disabled") [
+      "selinux=1"
+    ];
+
+    security.lsm = lib.mkIf (cfg.mode != "disabled") [ "selinux" ];
+
+    system.activationScripts = {
+      selinux-policy-install = lib.mkIf (cfg.mode != "disabled") ''
+        mkdir -p /etc/selinux/nix-sel
+        cp ${nix-sel-policy}/etc/selinux/nix-sel/* /etc/selinux/nix-sel/
+      '';
+    };
+
+    systemd.services.sshd.serviceConfig = lib.mkIf (cfg.mode != "disabled") {
+      SELinuxContext = "system_u:system_r:nix_sel_sshd_t:s0";
+    };
+
+    environment.systemPackages = lib.mkIf (cfg.mode != "disabled")
+      (lib.optionals (pkgs ? selinux-userspace) [ pkgs.selinux-userspace ]);
+  };
+}
