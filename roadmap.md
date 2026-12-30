@@ -207,8 +207,8 @@ production readiness.
 ## Suggested session order
 
 1. Re-read `docs/PROBLEM.md` + `docs/DESIGN.md` + `docs/THREAT_MODEL.md` + `docs/STYLE.md` + this file + `docs/IMPL_NOTES.md`
-2. Skim open GitHub issues (especially Phase 1 exit / issue #4)
-3. Finish Phase 1 exit (guest selinuxfs proof) before Slice 2
+2. Skim open GitHub issues (Phase 3 enforcing / issue #9; Slice 4 later)
+3. Prefer vertical slices with guest evidence; Grok reviews and commits
 4. Record ADRs when implementation diverges from `docs/DESIGN.md`
 5. Apply `docs/STYLE.md` to every new doc and every line of code
 
@@ -220,7 +220,7 @@ production readiness.
 |-------|--------|-------|
 | 0 | Paper | **Done** |
 | 1 | Skeleton + permissive VM + real LSM | **Done** (exit evidence 2026-12-29) |
-| 2 | Label side-map | **In progress** (Slice 2 foundation) |
+| 2 | Label side-map | **Foundation done** (benchmarks open) |
 | 3 | Service domains | **In progress** (sshd + nginx live, permissive) |
 | 4 | Policy profiles | Not started |
 | 5 | Daemon hooks | Not started |

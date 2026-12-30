@@ -28,3 +28,25 @@
 - Initial SIDs need at least `kernel`, `security`, `unlabeled` or systemd freezes (`unrecognized SID`).
 - systemd `SELinuxContext=` uses `security_bounded_transition`; requires `(typebounds parent child)` and child allows ⊆ parent.
 - Guest proof: `sshd` runs as `system_u:system_r:nix_sel_sshd_t:s0` with SSH working (permissive).
+
+## Slice 3 — nginx domain (issue #8)
+
+- Same pattern as sshd: `nix_sel_nginx_t`, `typebounds` from `nix_sel_unlabeled_t`, parent/child allow parity, `SELinuxContext=`.
+- Demo enables a trivial `localhost` vhost; guest curl confirms service up.
+- Non-regression: sshd must remain in `nix_sel_sshd_t` when nginx is added.
+
+## Policy load lessons (issues #4 → #7)
+
+Stock Phase 1 demos can show `/sys/fs/selinux/enforce` while **custom `policy.31` still fails to load**. Required for modern kernels:
+
+1. `process` class includes **`transition` and `dyntransition`**
+2. Initial SIDs at least **`kernel` / `security` / `unlabeled`** (else systemd freezes on unrecognized SIDs)
+3. systemd domain changes need **`(typebounds parent child)`** and child allows ⊆ parent (incl. `entrypoint`)
+
+`load_policy /nix/store/...` on current policycoreutils may **ignore the path** and reload `/etc/selinux/...` only — prefer system rebuild so `/etc` carries the new policy.
+
+## Narrow enforcing (issue #9 — in progress)
+
+- Pattern: `nixSel.mode = "enforcing"` (`enforcing=1`) + remove `typepermissive` from allow-listed domains only; keep `typepermissive` on `nix_sel_unlabeled_t` (and temporarily nginx).
+- First attempt: SSH kex-reset under enforce=1 — need serial AVC capture and minimal allows before claiming PASS.
+- coreutils `runcon` is **not** SELinux-aware; use kernel `/proc/self/attr/exec` or policycoreutils tools for probes.

@@ -2,10 +2,11 @@
 
 Nix-native SELinux for NixOS: a phased approach to bringing SELinux to immutable systems.
 
-> **Status: Phase 1 ✓ / Phase 2 Slice 2 ✓** (Slices 0–1 + side-map foundation)
-> - Phase 1: Kernel + systemd SELinux-enabled, permissive mode proven — [issue #4](https://github.com/jdnitrap/nix-sel/issues/4), [ADR-0004](docs/adr/0004-selinux-enabled-kernel.md)
-> - Phase 2 Slice 2: Label persistence (side-map DB) working, 586 paths labeled on first boot — [issue #6](https://github.com/jdnitrap/nix-sel/issues/6)
-> - Next: Phase 2 benchmarks (optional) / Phase 3 Slice 3 confinement — no FUSE until Slice 4
+> **Status: Phase 1 ✓ / Phase 2 foundation ✓ / Phase 3 in progress**
+> - Phase 1: SELinux LSM up (custom kernel + systemd), permissive guest proof — [#4](https://github.com/jdnitrap/nix-sel/issues/4), [ADR-0004](docs/adr/0004-selinux-enabled-kernel.md)
+> - Phase 2: Side-map write-path (delta/GC/integrity) guest-proven (~586 paths) — [#5](https://github.com/jdnitrap/nix-sel/issues/5)/[#6](https://github.com/jdnitrap/nix-sel/issues/6); benchmarks still open
+> - Phase 3: `sshd` + `nginx` domains live in guest (**permissive**) — [#7](https://github.com/jdnitrap/nix-sel/issues/7)/[#8](https://github.com/jdnitrap/nix-sel/issues/8); narrow enforcing in progress [#9](https://github.com/jdnitrap/nix-sel/issues/9)
+> - Next: finish sshd enforcing without bricking SSH; then AVC summary / mutable paths; FUSE deferred to Slice 4
 > **Experimental.** Not for production. Breaking changes expected.
 
 ## Why this exists
@@ -44,9 +45,10 @@ export QEMU_NET_OPTS='hostfwd=tcp::2222-:22'
 ./result/bin/run-*-vm
 ```
 
-- SSH: `ssh -p 2222 root@localhost` (password `nix-sel`, or the demo pubkey if configured)
-- **Kernel truth:** `cat /sys/fs/selinux/enforce` → expect `0` in permissive
-- Also: `getenforce`, `nix-sel-status`, `systemctl is-active sshd`
+- SSH: `ssh -p 2222 -i /tmp/nix-sel-demo-key root@localhost` (or password `nix-sel`)
+- **Kernel truth:** `cat /sys/fs/selinux/enforce` → `0` permissive / `1` when `nixSel.mode = "enforcing"`
+- Domains (permissive demo on main): `ps -eZ | grep -E 'sshd|nginx'` → `nix_sel_sshd_t` / `nix_sel_nginx_t`
+- Also: `getenforce`, `nix-sel-status`, `systemctl is-active sshd nginx`
 
 If `/sys/fs/selinux` is missing, the LSM is not active (config files alone are not enough).
 
@@ -72,7 +74,7 @@ See `docs/IMPL_NOTES.md` and ADR-0003.
 | [docs/DESIGN.md](docs/DESIGN.md) | Architecture: vertical slices first, horizontal concerns second |
 | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | Adversary classes, assets, gate decisions |
 | [docs/RELATED.md](docs/RELATED.md) | Related repos and how this differs |
-| [docs/adr/](docs/adr/) | ADRs; gate 0001–0003 accepted; 0004 SELinux kernel/systemd |
+| [docs/adr/](docs/adr/) | ADRs; gate 0001–0003 accepted; 0004 kernel/systemd; 0005 label serving (Proposed) |
 | [docs/STYLE.md](docs/STYLE.md) | Writing and code rules |
 | [docs/IMPL_NOTES.md](docs/IMPL_NOTES.md) | Toolchain, VM-not-container, kernel compile cost |
 | [docs/AGENT_WORKFLOW.md](docs/AGENT_WORKFLOW.md) | Claude builds / Grok reviews handshake |
@@ -81,7 +83,7 @@ See `docs/IMPL_NOTES.md` and ADR-0003.
 
 - Replacing AppArmor as the default MAC story for general NixOS users
 - Fine-grained desktop policy comparable to Fedora targeted on day one
-- Production-ready enforcement (Phase 1 stays permissive-focused)
+- Production-ready full-system enforcement (Phase 3 aims at **narrow** domain enforcing first)
 
 ## License
 

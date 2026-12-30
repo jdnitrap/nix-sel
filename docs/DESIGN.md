@@ -1,7 +1,7 @@
 # Design: nix-sel
 
-A Nix-native SELinux architecture. Documentation only; names may change when
-implementation starts.
+A Nix-native SELinux architecture. Implementation is underway (Phases 1–2
+foundation done; Phase 3 domains in progress). Names may still change.
 
 ## Goals
 

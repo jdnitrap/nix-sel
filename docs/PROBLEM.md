@@ -9,6 +9,14 @@ SELinux-aware systemd (ADR-0004). Making SELinux **correct, fast, and
 declarative** with an immutable store remains hard either way — NixOS does
 not look like Fedora or RHEL at the filesystem layer.
 
+## Current project status (pointer)
+
+See [README.md](../README.md) and [roadmap.md](../roadmap.md). Short version:
+Phase 1 LSM proof and Phase 2 side-map write-path are guest-proven; Phase 3 has
+`sshd`/`nginx` domains in permissive mode; narrow enforcing and read-time label
+serving remain open. This document stays the **problem** statement — it is not
+the status board.
+
 ## Issue 1 — The Nix store (primary)
 
 SELinux traditionally labels files with extended attributes and treats those
