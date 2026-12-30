@@ -133,8 +133,9 @@ production readiness.
 
 **Goal:** Real MAC value on a **small** allow-list of services.
 
-- [ ] NixOS options → systemd `SELinuxContext=` / domain settings
-- [ ] Confine a tiny set first (candidates: `sshd`, `nginx`)
+- [x] NixOS options → systemd `SELinuxContext=` / domain settings (`sshd`)
+- [x] Confine `sshd` in guest (permissive) — issue #7 / `4c8b653` (policy load + typebounds)
+- [ ] Confine `nginx` (or equivalent) as second service
 - [ ] Permissive validation, then **enforcing for those domains only**
 - [ ] AVC denial summary usable by humans (and later by other tools)
 - [ ] Mutable path labeling for `/var`, sockets, etc. those services need
@@ -220,7 +221,7 @@ production readiness.
 | 0 | Paper | **Done** |
 | 1 | Skeleton + permissive VM + real LSM | **Done** (exit evidence 2026-12-29) |
 | 2 | Label side-map | **In progress** (Slice 2 foundation) |
-| 3 | Service domains | Not started |
+| 3 | Service domains | **In progress** (sshd live) |
 | 4 | Policy profiles | Not started |
 | 5 | Daemon hooks | Not started |
 | 6 | Ecosystem | Not started |
