@@ -2,9 +2,10 @@
 
 Nix-native SELinux for NixOS: a phased approach to bringing SELinux to immutable systems.
 
-> **Status: Phase 1 exit met** (Slices 0–1; guest `/sys/fs/selinux/enforce=0`
-> proven — see [issue #4](https://github.com/jdnitrap/nix-sel/issues/4) and
-> [ADR-0004](docs/adr/0004-selinux-enabled-kernel.md)). Next: Phase 2 side-map.
+> **Status: Phase 1 ✓ / Phase 2 Slice 2 ✓** (Slices 0–1 + side-map foundation)
+> - Phase 1: Kernel + systemd SELinux-enabled, permissive mode proven — [issue #4](https://github.com/jdnitrap/nix-sel/issues/4), [ADR-0004](docs/adr/0004-selinux-enabled-kernel.md)
+> - Phase 2 Slice 2: Label persistence (side-map DB) working, 586 paths labeled on first boot — [issue #6](https://github.com/jdnitrap/nix-sel/issues/6)
+> - Next: Phase 2 benchmarks (optional) / Phase 3 Slice 3 confinement — no FUSE until Slice 4
 > **Experimental.** Not for production. Breaking changes expected.
 
 ## Why this exists
