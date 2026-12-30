@@ -113,9 +113,9 @@
 (allow nix_sel_nginx_t nix_sel_nginx_t (lnk_file (read getattr execute execmod)))
 
 ;; Type transitions for files created in mutable directories
-(type_transition nix_sel_nginx_t nix_sel_nginx_runtime_t file nix_sel_nginx_runtime_t)
-(type_transition nix_sel_nginx_t nix_sel_nginx_var_t file nix_sel_nginx_var_t)
-(type_transition nix_sel_sshd_t nix_sel_sshd_runtime_t file nix_sel_sshd_runtime_t)
+(typetransition nix_sel_nginx_t nix_sel_nginx_runtime_t file nix_sel_nginx_runtime_t)
+(typetransition nix_sel_nginx_t nix_sel_nginx_var_t file nix_sel_nginx_var_t)
+(typetransition nix_sel_sshd_t nix_sel_sshd_runtime_t file nix_sel_sshd_runtime_t)
 
 ;; unlabeled can access directories and symlinks in sshd/nginx contexts
 (allow nix_sel_unlabeled_t nix_sel_sshd_t (dir (ioctl read write create getattr setattr lock unlink link rename add_name remove_name reparent search rmdir open execute execmod)))

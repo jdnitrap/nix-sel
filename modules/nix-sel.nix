@@ -82,7 +82,7 @@ in
       systemd.services.sshd.serviceConfig = {
         SELinuxContext = "system_u:system_r:nix_sel_sshd_t:s0";
       };
-      systemd.services.sshd.preStart = ''
+      systemd.services.sshd.preStart = lib.mkAfter ''
         mkdir -p /run/sshd
         chcon -R system_u:object_r:nix_sel_sshd_runtime_t:s0 /run/sshd 2>/dev/null || true
       '';
@@ -90,7 +90,7 @@ in
       systemd.services.nginx.serviceConfig = {
         SELinuxContext = "system_u:system_r:nix_sel_nginx_t:s0";
       };
-      systemd.services.nginx.preStart = ''
+      systemd.services.nginx.preStart = lib.mkAfter ''
         mkdir -p /run/nginx /var/log/nginx
         chcon -R system_u:object_r:nix_sel_nginx_runtime_t:s0 /run/nginx 2>/dev/null || true
         chcon -R system_u:object_r:nix_sel_nginx_var_t:s0 /var/log/nginx 2>/dev/null || true
@@ -98,7 +98,7 @@ in
 
       systemd.services.nix-sel-restorecon = {
         description = "Apply SELinux file contexts to mutable paths";
-        type = "oneshot";
+        after = [ "local-fs.target" ];
         wantedBy = [ "multi-user.target" ];
         before = [ "sshd.service" "nginx.service" ];
         serviceConfig = {
