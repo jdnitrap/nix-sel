@@ -27,9 +27,17 @@
 (type nix_sel_nginx_t)
 (type nix_sel_unlabeled_t)
 
+;; Object types for mutable paths (nginx/sshd runtime)
+(type nix_sel_nginx_runtime_t)
+(type nix_sel_nginx_var_t)
+(type nix_sel_sshd_runtime_t)
+
 ;; Bounded transitions
 (typebounds nix_sel_unlabeled_t nix_sel_sshd_t)
 (typebounds nix_sel_unlabeled_t nix_sel_nginx_t)
+(typebounds nix_sel_unlabeled_t nix_sel_nginx_runtime_t)
+(typebounds nix_sel_unlabeled_t nix_sel_nginx_var_t)
+(typebounds nix_sel_unlabeled_t nix_sel_sshd_runtime_t)
 
 ;; User-role associations
 (userrole system_u system_r)
@@ -104,6 +112,11 @@
 (allow nix_sel_nginx_t nix_sel_nginx_t (dir (ioctl read write create getattr setattr lock unlink link rename add_name remove_name reparent search rmdir open execute execmod)))
 (allow nix_sel_nginx_t nix_sel_nginx_t (lnk_file (read getattr execute execmod)))
 
+;; Type transitions for files created in mutable directories
+(type_transition nix_sel_nginx_t nix_sel_nginx_runtime_t file nix_sel_nginx_runtime_t)
+(type_transition nix_sel_nginx_t nix_sel_nginx_var_t file nix_sel_nginx_var_t)
+(type_transition nix_sel_sshd_t nix_sel_sshd_runtime_t file nix_sel_sshd_runtime_t)
+
 ;; unlabeled can access directories and symlinks in sshd/nginx contexts
 (allow nix_sel_unlabeled_t nix_sel_sshd_t (dir (ioctl read write create getattr setattr lock unlink link rename add_name remove_name reparent search rmdir open execute execmod)))
 (allow nix_sel_unlabeled_t nix_sel_sshd_t (lnk_file (read getattr execute execmod)))
@@ -111,3 +124,21 @@
 (allow nix_sel_unlabeled_t nix_sel_nginx_t (lnk_file (read getattr execute execmod)))
 (allow nix_sel_unlabeled_t nix_sel_unlabeled_t (dir (ioctl read write create getattr setattr lock unlink link rename add_name remove_name reparent search rmdir open execute execmod)))
 (allow nix_sel_unlabeled_t nix_sel_unlabeled_t (lnk_file (read getattr execute execmod)))
+
+;; nginx access to its mutable paths
+(allow nix_sel_nginx_t nix_sel_nginx_runtime_t (dir (ioctl read write create getattr setattr lock unlink link rename add_name remove_name reparent search rmdir open execute execmod)))
+(allow nix_sel_nginx_t nix_sel_nginx_runtime_t (file (ioctl read write create getattr setattr lock relabelfrom relabelto append unlink link rename execute execute_no_trans entrypoint map open execmod)))
+(allow nix_sel_nginx_t nix_sel_nginx_var_t (dir (ioctl read write create getattr setattr lock unlink link rename add_name remove_name reparent search rmdir open execute execmod)))
+(allow nix_sel_nginx_t nix_sel_nginx_var_t (file (ioctl read write create getattr setattr lock relabelfrom relabelto append unlink link rename execute execute_no_trans entrypoint map open execmod)))
+
+;; sshd access to its mutable paths
+(allow nix_sel_sshd_t nix_sel_sshd_runtime_t (dir (ioctl read write create getattr setattr lock unlink link rename add_name remove_name reparent search rmdir open execute execmod)))
+(allow nix_sel_sshd_t nix_sel_sshd_runtime_t (file (ioctl read write create getattr setattr lock relabelfrom relabelto append unlink link rename execute execute_no_trans entrypoint map open execmod)))
+
+;; unlabeled can access nginx/sshd mutable paths (for systemd pre-start, etc)
+(allow nix_sel_unlabeled_t nix_sel_nginx_runtime_t (dir (ioctl read write create getattr setattr lock unlink link rename add_name remove_name reparent search rmdir open execute execmod)))
+(allow nix_sel_unlabeled_t nix_sel_nginx_runtime_t (file (ioctl read write create getattr setattr lock relabelfrom relabelto append unlink link rename execute execute_no_trans entrypoint map open execmod)))
+(allow nix_sel_unlabeled_t nix_sel_nginx_var_t (dir (ioctl read write create getattr setattr lock unlink link rename add_name remove_name reparent search rmdir open execute execmod)))
+(allow nix_sel_unlabeled_t nix_sel_nginx_var_t (file (ioctl read write create getattr setattr lock relabelfrom relabelto append unlink link rename execute execute_no_trans entrypoint map open execmod)))
+(allow nix_sel_unlabeled_t nix_sel_sshd_runtime_t (dir (ioctl read write create getattr setattr lock unlink link rename add_name remove_name reparent search rmdir open execute execmod)))
+(allow nix_sel_unlabeled_t nix_sel_sshd_runtime_t (file (ioctl read write create getattr setattr lock relabelfrom relabelto append unlink link rename execute execute_no_trans entrypoint map open execmod)))

@@ -24,8 +24,11 @@ stdenv.mkDerivation {
     mkdir -p $out/etc/selinux/nix-sel/contexts/files
     mkdir -p $out/etc/selinux/nix-sel/contexts
 
-    # Minimal file_contexts (map file types)
+    # File contexts with mutable path labeling
     cat > $out/etc/selinux/nix-sel/contexts/files/file_contexts <<'FILECONTEXTS'
+    /run/nginx(/.*)?  system_u:object_r:nix_sel_nginx_runtime_t:s0
+    /run/sshd(/.*)?  system_u:object_r:nix_sel_sshd_runtime_t:s0
+    /var/log/nginx(/.*)?  system_u:object_r:nix_sel_nginx_var_t:s0
     /.*  system_u:object_r:nix_sel_unlabeled_t:s0
     FILECONTEXTS
 

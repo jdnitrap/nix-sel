@@ -82,9 +82,34 @@ in
       systemd.services.sshd.serviceConfig = {
         SELinuxContext = "system_u:system_r:nix_sel_sshd_t:s0";
       };
+      systemd.services.sshd.preStart = ''
+        mkdir -p /run/sshd
+        chcon -R system_u:object_r:nix_sel_sshd_runtime_t:s0 /run/sshd 2>/dev/null || true
+      '';
 
       systemd.services.nginx.serviceConfig = {
         SELinuxContext = "system_u:system_r:nix_sel_nginx_t:s0";
+      };
+      systemd.services.nginx.preStart = ''
+        mkdir -p /run/nginx /var/log/nginx
+        chcon -R system_u:object_r:nix_sel_nginx_runtime_t:s0 /run/nginx 2>/dev/null || true
+        chcon -R system_u:object_r:nix_sel_nginx_var_t:s0 /var/log/nginx 2>/dev/null || true
+      '';
+
+      systemd.services.nix-sel-restorecon = {
+        description = "Apply SELinux file contexts to mutable paths";
+        type = "oneshot";
+        wantedBy = [ "multi-user.target" ];
+        before = [ "sshd.service" "nginx.service" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          SELinuxContext = "system_u:system_r:nix_sel_unlabeled_t:s0";
+        };
+        script = ''
+          mkdir -p /run/nginx /run/sshd /var/log/nginx
+          ${pkgs.policycoreutils}/bin/restorecon -R /run/nginx /run/sshd /var/log/nginx 2>/dev/null || true
+        '';
       };
     })
   ]);
