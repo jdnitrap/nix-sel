@@ -16,8 +16,34 @@ stdenv.mkDerivation {
   '';
 
   installPhase = ''
+    # Install binary policy
     mkdir -p $out/etc/selinux/nix-sel/policy
     install -m 644 policy.31 $out/etc/selinux/nix-sel/policy/
+
+    # Install minimal context files required by SELinux userspace
+    mkdir -p $out/etc/selinux/nix-sel/contexts/files
+    mkdir -p $out/etc/selinux/nix-sel/contexts
+
+    # Minimal file_contexts (map file types)
+    cat > $out/etc/selinux/nix-sel/contexts/files/file_contexts <<'FILECONTEXTS'
+    /.*  system_u:object_r:nix_sel_unlabeled_t:s0
+    FILECONTEXTS
+
+    # Minimal default_contexts (defaults for file operations)
+    cat > $out/etc/selinux/nix-sel/contexts/default_contexts <<'DEFCONTEXTS'
+    system_u:system_r:nix_sel_sshd_t:s0
+    system_u:system_r:nix_sel_unlabeled_t:s0
+    DEFCONTEXTS
+
+    # Minimal default_type (for unlabeled files)
+    cat > $out/etc/selinux/nix-sel/contexts/default_type <<'DEFTYPE'
+    nix_sel_unlabeled_t
+    DEFTYPE
+
+    # Set proper permissions
+    chmod 644 $out/etc/selinux/nix-sel/contexts/files/file_contexts
+    chmod 644 $out/etc/selinux/nix-sel/contexts/default_contexts
+    chmod 644 $out/etc/selinux/nix-sel/contexts/default_type
   '';
 
   meta = {

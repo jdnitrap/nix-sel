@@ -3,9 +3,7 @@
 (handleunknown allow)
 (mls true)
 
-(sid kernel)
-(sidorder (kernel))
-
+;; Categories and sensitivities for MLS (define before user)
 (category c0)
 (categoryorder (c0))
 
@@ -17,16 +15,38 @@
 (level low (s0))
 (levelrange low_low (low low))
 
-(block nix_sel
-  (class file (read write open getattr))
-  (class process (signal))
-  (classorder (file process))
+;; Define user and roles for context strings
+(user system_u)
+(userlevel system_u low)
+(userrange system_u low_low)
+(role system_r)
+(role object_r)
 
-  (type nix_sel_sshd_t)
-  (type nix_sel_unlabeled_t)
+;; Define types at top level to match context strings (no block qualifier)
+(type nix_sel_sshd_t)
+(type nix_sel_unlabeled_t)
 
-  (typepermissive nix_sel_sshd_t)
+;; User-role associations
+(userrole system_u system_r)
+(userrole system_u object_r)
 
-  (allow nix_sel_sshd_t nix_sel_unlabeled_t (file (read open getattr)))
-  (allow nix_sel_sshd_t self (process (signal)))
-)
+;; Role-type associations
+(roletype system_r nix_sel_sshd_t)
+(roletype system_r nix_sel_unlabeled_t)
+(roletype object_r nix_sel_unlabeled_t)
+
+;; SID definitions with initial contexts
+(sid kernel)
+(sidorder (kernel))
+(sidcontext kernel (system_u system_r nix_sel_unlabeled_t low_low))
+
+;; Access classes
+(class file (read write open getattr))
+(class process (signal))
+(classorder (file process))
+
+;; Permissions
+(typepermissive nix_sel_sshd_t)
+
+(allow nix_sel_sshd_t nix_sel_unlabeled_t (file (read open getattr)))
+(allow nix_sel_sshd_t self (process (signal)))
