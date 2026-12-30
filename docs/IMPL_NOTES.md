@@ -57,3 +57,10 @@ Stock Phase 1 demos can show `/sys/fs/selinux/enforce` while **custom `policy.31
 - Expanded CIL classes: `file`, `dir`, `lnk_file`, `process` (full common perms). Incomplete class defs caused hard denials under enforce=1.
 - sshd/nginx stay **typepermissive** for now so SSH auth works while labeled. Hard sshd enforcing needs AVC-driven allowlist (authorized_keys/PAM).
 - Demo SSH tests must use `ssh -i /tmp/nix-sel-demo-key -o IdentitiesOnly=yes` (agent keys confuse results).
+
+## Hard sshd enforcing (issue #10)
+
+- Removed `typepermissive` from `nix_sel_sshd_t` under global `enforcing=1`.
+- AVC harvest under temporary typepermissive found `unlabeled → sshd:process signull` (systemd-journal); added explicit allow.
+- Guest proof: `SSH_OK` with IdentitiesOnly; `ENFORCE=1`; sessions run as `nix_sel_sshd_t`.
+- nginx + unlabeled remain typepermissive.

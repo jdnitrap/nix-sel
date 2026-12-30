@@ -5,8 +5,8 @@ Nix-native SELinux for NixOS: a phased approach to bringing SELinux to immutable
 > **Status: Phase 1 ✓ / Phase 2 foundation ✓ / Phase 3 in progress**
 > - Phase 1: SELinux LSM up (custom kernel + systemd), permissive guest proof — [#4](https://github.com/jdnitrap/nix-sel/issues/4), [ADR-0004](docs/adr/0004-selinux-enabled-kernel.md)
 > - Phase 2: Side-map write-path (delta/GC/integrity) guest-proven (~586 paths) — [#5](https://github.com/jdnitrap/nix-sel/issues/5)/[#6](https://github.com/jdnitrap/nix-sel/issues/6); benchmarks still open
-> - Phase 3: `sshd` + `nginx` domains live in guest (**permissive**) — [#7](https://github.com/jdnitrap/nix-sel/issues/7)/[#8](https://github.com/jdnitrap/nix-sel/issues/8); narrow enforcing in progress [#9](https://github.com/jdnitrap/nix-sel/issues/9)
-> - Next: finish sshd enforcing without bricking SSH; then AVC summary / mutable paths; FUSE deferred to Slice 4
+> - Phase 3: `sshd` **hard-enforced** + `nginx` labeled (typepermissive) under global `enforcing=1` — [#7](https://github.com/jdnitrap/nix-sel/issues/7)–[#10](https://github.com/jdnitrap/nix-sel/issues/10)
+> - Next: hard nginx enforcing; AVC summary / mutable paths; FUSE deferred to Slice 4
 > **Experimental.** Not for production. Breaking changes expected.
 
 ## Why this exists
