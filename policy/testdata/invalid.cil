@@ -1,0 +1,11 @@
+;; Intentionally invalid CIL for testing build failure
+
+(handleunknown allow)
+(mls true)
+
+;; Missing required sidorder before sidcontext
+(sid kernel)
+(sidcontext kernel (system_u system_r nix_sel_unlabeled_t low_low))
+
+;; Undefined type reference (will fail secilc)
+(allow undefined_type self (process (signal)))

@@ -33,6 +33,16 @@ The VM runs QEMU locally with sshd available on port 2222 (host). SELinux starts
 
 To verify: `ssh -p 2222 root@localhost` (password: nix-sel), then `getenforce` and `ausearch -k denials`.
 
+## Status helper
+
+When `nixSel.enable = true`, the `nix-sel-status` helper is available on `PATH`:
+
+```bash
+nix-sel-status
+```
+
+Shows current SELinux mode (from `getenforce` or config), policy type, and policy store location.
+
 **Flake lock: Intentional.** Security policy reproducibility requires pinned nixpkgs, not floating channels. See `docs/IMPL_NOTES.md`.
 
 ## Docs

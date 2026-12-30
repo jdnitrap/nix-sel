@@ -17,6 +17,13 @@
           selinux-policy = pkgs.callPackage ./pkgs/selinux-policy.nix {
             secilc = pkgs.callPackage ./pkgs/secilc.nix { };
           };
+          nix-sel-status = pkgs.writeShellScriptBin "nix-sel-status" (builtins.readFile ./pkgs/nix-sel-status.sh);
+        };
+
+        checks = {
+          invalid-policy = pkgs.callPackage ./pkgs/invalid-policy-check.nix {
+            secilc = pkgs.callPackage ./pkgs/secilc.nix { };
+          };
         };
 
         devShells.default = pkgs.mkShell {

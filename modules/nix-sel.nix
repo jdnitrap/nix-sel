@@ -4,6 +4,7 @@ let
   cfg = config.nixSel;
   secilc = pkgs.callPackage ../pkgs/secilc.nix { };
   nix-sel-policy = pkgs.callPackage ../pkgs/selinux-policy.nix { inherit secilc; };
+  nix-sel-status = pkgs.writeShellScriptBin "nix-sel-status" (builtins.readFile ../pkgs/nix-sel-status.sh);
 in
 
 {
@@ -53,7 +54,7 @@ in
       SELinuxContext = "system_u:system_r:nix_sel_sshd_t:s0";
     };
 
-    environment.systemPackages = lib.mkIf (cfg.mode != "disabled")
-      (lib.optionals (pkgs ? selinux-userspace) [ pkgs.selinux-userspace ]);
+    environment.systemPackages = lib.mkIf cfg.enable
+      ([ nix-sel-status ] ++ lib.optionals (cfg.mode != "disabled" && (pkgs ? selinux-userspace)) [ pkgs.selinux-userspace ]);
   };
 }
