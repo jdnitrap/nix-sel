@@ -138,6 +138,8 @@ production readiness.
 - [x] Confine `nginx` as second service (permissive) — issue #8 (dual domain + non-regression proof)
 - [x] Global `enforcing=1` with labeled sshd/nginx (issue #9 interim; domains still typepermissive)
 - [x] Hard sshd domain enforcing (issue #10; AVC-driven single signull allow; SSH verified)
+- [x] nginx labeled under enforce=1 with `typepermissive` interim (issue #11; curl OK in `nix_sel_nginx_t`; hard nginx deferred)
+- [ ] Hard nginx domain enforcing (drop `typepermissive`; AVC allowlist for `/run/nginx` `/var/log/nginx`)
 - [ ] AVC denial summary usable by humans (and later by other tools)
 - [ ] Mutable path labeling for `/var`, sockets, etc. those services need
 - [ ] AVC log redaction before any cross-user exposure (per ADR-0002)

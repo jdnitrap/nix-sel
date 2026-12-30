@@ -64,3 +64,10 @@ Stock Phase 1 demos can show `/sys/fs/selinux/enforce` while **custom `policy.31
 - AVC harvest under temporary typepermissive found `unlabeled → sshd:process signull` (systemd-journal); added explicit allow.
 - Guest proof: `SSH_OK` with IdentitiesOnly; `ENFORCE=1`; sessions run as `nix_sel_sshd_t`.
 - nginx + unlabeled remain typepermissive.
+
+## nginx interim under enforce=1 (issue #11)
+
+- Hard nginx (no `typepermissive`) denied writes to `/run/nginx` and `/var/log/nginx` despite expanded dir write/add_name allows; AVCs hard to harvest via hard `sshd_t`.
+- Interim: restore `(typepermissive nix_sel_nginx_t)`; guest proof under `enforcing=1`: nginx active, curl HTTP 200, domain `nix_sel_nginx_t` (read via brief `setenforce 0` — hard sshd cannot read peer `/proc/.../attr`).
+- Expanded class perms during investigation: `execmem`/`execstack`/`execheap`, `execmod`, dir `execute`.
+- Hard nginx allowlist deferred to a follow-up issue.
