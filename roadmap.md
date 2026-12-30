@@ -136,7 +136,8 @@ production readiness.
 - [x] NixOS options → systemd `SELinuxContext=` / domain settings (`sshd`)
 - [x] Confine `sshd` in guest (permissive) — issue #7 / `4c8b653` (policy load + typebounds)
 - [x] Confine `nginx` as second service (permissive) — issue #8 (dual domain + non-regression proof)
-- [ ] Permissive validation, then **enforcing for those domains only**
+- [x] Global `enforcing=1` with labeled sshd/nginx (issue #9 interim; domains still typepermissive)
+- [ ] Hard domain enforcing (remove typepermissive; AVC allowlist) — follow-up
 - [ ] AVC denial summary usable by humans (and later by other tools)
 - [ ] Mutable path labeling for `/var`, sockets, etc. those services need
 - [ ] AVC log redaction before any cross-user exposure (per ADR-0002)

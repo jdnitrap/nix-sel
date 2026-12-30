@@ -50,3 +50,10 @@ Stock Phase 1 demos can show `/sys/fs/selinux/enforce` while **custom `policy.31
 - Pattern: `nixSel.mode = "enforcing"` (`enforcing=1`) + remove `typepermissive` from allow-listed domains only; keep `typepermissive` on `nix_sel_unlabeled_t` (and temporarily nginx).
 - First attempt: SSH kex-reset under enforce=1 — need serial AVC capture and minimal allows before claiming PASS.
 - coreutils `runcon` is **not** SELinux-aware; use kernel `/proc/self/attr/exec` or policycoreutils tools for probes.
+
+## Narrow enforcing interim (issue #9)
+
+- Demo `nixSel.mode = "enforcing"` → kernel `enforcing=1`.
+- Expanded CIL classes: `file`, `dir`, `lnk_file`, `process` (full common perms). Incomplete class defs caused hard denials under enforce=1.
+- sshd/nginx stay **typepermissive** for now so SSH auth works while labeled. Hard sshd enforcing needs AVC-driven allowlist (authorized_keys/PAM).
+- Demo SSH tests must use `ssh -i /tmp/nix-sel-demo-key -o IdentitiesOnly=yes` (agent keys confuse results).

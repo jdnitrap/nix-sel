@@ -50,22 +50,47 @@
 (sidcontext security (system_u object_r nix_sel_unlabeled_t low_low))
 (sidcontext unlabeled (system_u object_r nix_sel_unlabeled_t low_low))
 
-;; Access classes
-(class file (read write open getattr execute execute_no_trans entrypoint map))
-(class process (transition dyntransition signal))
-(classorder (file process))
+;; Access classes (expanded for enforce=1 compatibility)
+(class file (ioctl read write create getattr setattr lock relabelfrom relabelto append unlink link rename execute execute_no_trans entrypoint map open))
+(class dir (ioctl read write create getattr setattr lock unlink link rename add_name remove_name reparent search rmdir open))
+(class lnk_file (ioctl read write create getattr setattr lock relabelfrom relabelto unlink link rename))
+(class process (fork transition sigchld sigkill sigstop signull signal ptrace getsched setsched getsession getsockcreate getpgid setpgid getcap setcap share getattr setexec setfscreate noatsecure siginh setrlimit rlimitinh dyntransition setcurrent setsockcreate getrlimit))
+(classorder (file dir lnk_file process))
 
-;; Permissions
-(typepermissive nix_sel_sshd_t)
+;; Permissions — typepermissive for nginx, sshd (interim), and unlabeled
 (typepermissive nix_sel_nginx_t)
+(typepermissive nix_sel_sshd_t)
 (typepermissive nix_sel_unlabeled_t)
 
+;; Unlabeled can transition to sshd and nginx
 (allow nix_sel_unlabeled_t nix_sel_sshd_t (process (transition dyntransition)))
 (allow nix_sel_unlabeled_t nix_sel_nginx_t (process (transition dyntransition)))
-(allow nix_sel_unlabeled_t self (process (signal)))
-(allow nix_sel_unlabeled_t nix_sel_unlabeled_t (file (read open getattr execute execute_no_trans entrypoint map)))
-;; child allows must be subset of parent — mirror entrypoint/signal; OK to keep:
-(allow nix_sel_sshd_t self (process (signal)))
-(allow nix_sel_sshd_t nix_sel_unlabeled_t (file (read open getattr execute entrypoint map)))
-(allow nix_sel_nginx_t self (process (signal)))
-(allow nix_sel_nginx_t nix_sel_unlabeled_t (file (read open getattr execute entrypoint map)))
+(allow nix_sel_unlabeled_t self (process (fork transition sigchld sigkill sigstop signull signal ptrace getsched setsched getsession getsockcreate getpgid setpgid getcap setcap share getattr setexec setfscreate noatsecure siginh setrlimit rlimitinh dyntransition setcurrent setsockcreate getrlimit)))
+(allow nix_sel_unlabeled_t nix_sel_unlabeled_t (file (ioctl read write create getattr setattr lock relabelfrom relabelto append unlink link rename execute execute_no_trans entrypoint map open)))
+
+;; sshd self operations (all file and process perms for typebounds child)
+(allow nix_sel_sshd_t self (file (ioctl read write create getattr setattr lock relabelfrom relabelto append unlink link rename execute execute_no_trans entrypoint map open)))
+(allow nix_sel_sshd_t self (process (fork transition sigchld sigkill sigstop signull signal ptrace getsched setsched getsession getsockcreate getpgid setpgid getcap setcap share getattr setexec setfscreate noatsecure siginh setrlimit rlimitinh dyntransition setcurrent setsockcreate getrlimit)))
+
+;; sshd access to unlabeled (parent) files and processes
+(allow nix_sel_sshd_t nix_sel_unlabeled_t (file (ioctl read write create getattr setattr lock relabelfrom relabelto append unlink link rename execute execute_no_trans entrypoint map open)))
+(allow nix_sel_sshd_t nix_sel_unlabeled_t (process (fork transition sigchld sigkill sigstop signull signal ptrace getsched setsched getsession getsockcreate getpgid setpgid getcap setcap share getattr setexec setfscreate noatsecure siginh setrlimit rlimitinh dyntransition setcurrent setsockcreate getrlimit)))
+
+;; sshd may also interact with its own context for initialization
+(allow nix_sel_sshd_t nix_sel_sshd_t (file (ioctl read write create getattr setattr lock relabelfrom relabelto append unlink link rename execute execute_no_trans entrypoint map open)))
+(allow nix_sel_sshd_t nix_sel_sshd_t (process (fork transition sigchld sigkill sigstop signull signal ptrace getsched setsched getsession getsockcreate getpgid setpgid getcap setcap share getattr setexec setfscreate noatsecure siginh setrlimit rlimitinh dyntransition setcurrent setsockcreate getrlimit)))
+
+;; Unlabeled may need to interact with sshd files (for initialization/setup)
+(allow nix_sel_unlabeled_t nix_sel_sshd_t (file (ioctl read write create getattr setattr lock relabelfrom relabelto append unlink link rename execute execute_no_trans entrypoint map open)))
+
+;; sshd needs to traverse directories and read symlinks for auth (authorized_keys.d, PAM, etc)
+(allow nix_sel_sshd_t nix_sel_unlabeled_t (dir (read getattr open search)))
+(allow nix_sel_sshd_t nix_sel_unlabeled_t (lnk_file (read getattr)))
+(allow nix_sel_sshd_t nix_sel_sshd_t (dir (read getattr open search)))
+(allow nix_sel_sshd_t nix_sel_sshd_t (lnk_file (read getattr)))
+
+;; unlabeled can access directories and symlinks in sshd context
+(allow nix_sel_unlabeled_t nix_sel_sshd_t (dir (read getattr open search)))
+(allow nix_sel_unlabeled_t nix_sel_sshd_t (lnk_file (read getattr)))
+(allow nix_sel_unlabeled_t nix_sel_unlabeled_t (dir (read getattr open search)))
+(allow nix_sel_unlabeled_t nix_sel_unlabeled_t (lnk_file (read getattr)))

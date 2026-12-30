@@ -6,3 +6,4 @@ result-*
 *.swo
 *~
 *.pid
+artifacts/

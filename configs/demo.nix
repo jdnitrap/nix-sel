@@ -3,7 +3,7 @@
 {
   nixSel = {
     enable = true;
-    mode = "permissive";
+    mode = "enforcing";
     sideMap.enable = true;
   };
 
