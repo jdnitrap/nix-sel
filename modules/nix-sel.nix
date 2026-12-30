@@ -82,6 +82,10 @@ in
       systemd.services.sshd.serviceConfig = {
         SELinuxContext = "system_u:system_r:nix_sel_sshd_t:s0";
       };
+
+      systemd.services.nginx.serviceConfig = {
+        SELinuxContext = "system_u:system_r:nix_sel_nginx_t:s0";
+      };
     })
   ]);
 }

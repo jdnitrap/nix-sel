@@ -24,10 +24,12 @@
 
 ;; Define types at top level to match context strings (no block qualifier)
 (type nix_sel_sshd_t)
+(type nix_sel_nginx_t)
 (type nix_sel_unlabeled_t)
 
 ;; Bounded transitions
 (typebounds nix_sel_unlabeled_t nix_sel_sshd_t)
+(typebounds nix_sel_unlabeled_t nix_sel_nginx_t)
 
 ;; User-role associations
 (userrole system_u system_r)
@@ -35,6 +37,7 @@
 
 ;; Role-type associations
 (roletype system_r nix_sel_sshd_t)
+(roletype system_r nix_sel_nginx_t)
 (roletype system_r nix_sel_unlabeled_t)
 (roletype object_r nix_sel_unlabeled_t)
 
@@ -54,11 +57,15 @@
 
 ;; Permissions
 (typepermissive nix_sel_sshd_t)
+(typepermissive nix_sel_nginx_t)
 (typepermissive nix_sel_unlabeled_t)
 
 (allow nix_sel_unlabeled_t nix_sel_sshd_t (process (transition dyntransition)))
+(allow nix_sel_unlabeled_t nix_sel_nginx_t (process (transition dyntransition)))
 (allow nix_sel_unlabeled_t self (process (signal)))
 (allow nix_sel_unlabeled_t nix_sel_unlabeled_t (file (read open getattr execute execute_no_trans entrypoint map)))
 ;; child allows must be subset of parent — mirror entrypoint/signal; OK to keep:
 (allow nix_sel_sshd_t self (process (signal)))
 (allow nix_sel_sshd_t nix_sel_unlabeled_t (file (read open getattr execute entrypoint map)))
+(allow nix_sel_nginx_t self (process (signal)))
+(allow nix_sel_nginx_t nix_sel_unlabeled_t (file (read open getattr execute entrypoint map)))
