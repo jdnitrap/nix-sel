@@ -50,9 +50,9 @@ To verify: `ssh -p 2222 root@localhost` (password: nix-sel), then `getenforce` a
 
 ## Non-goals (for now)
 
-- Shipping a usable NixOS module in this repo today
 - Replacing AppArmor as the default MAC story for general NixOS users
 - Fine-grained desktop policy comparable to Fedora targeted on day one
+- Production-ready enforcement (Slice 1 is permissive-only walking skeleton)
 
 ## License
 

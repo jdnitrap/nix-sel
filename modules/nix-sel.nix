@@ -33,10 +33,18 @@ in
 
     security.lsm = lib.mkIf (cfg.mode != "disabled") [ "selinux" ];
 
+    environment.etc."selinux/config" = lib.mkIf (cfg.mode != "disabled") {
+      text = ''
+        SELINUX=${cfg.mode}
+        SELINUXTYPE=nix-sel
+      '';
+    };
+
     system.activationScripts = {
       selinux-policy-install = lib.mkIf (cfg.mode != "disabled") ''
         mkdir -p /etc/selinux/nix-sel
         cp ${nix-sel-policy}/etc/selinux/nix-sel/* /etc/selinux/nix-sel/
+        chmod -R u+rX /etc/selinux/nix-sel
       '';
     };
 
