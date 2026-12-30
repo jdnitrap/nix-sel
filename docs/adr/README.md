@@ -32,6 +32,6 @@ What gets easier, what gets harder, what must be revisited later.
 
 | ADR | Title | Status | Phase |
 |-----|-------|--------|-------|
-| 0001 | Side-map integrity | Proposed | Phase 2 |
-| 0002 | AVC redaction policy | Proposed | Phase 3 |
-| 0003 | Policy input pinning | Proposed | Phase 1 |
+| 0001 | Side-map integrity | Accepted | Phase 2 |
+| 0002 | AVC redaction policy | Accepted | Phase 3 |
+| 0003 | Policy input pinning | Accepted | Phase 1 |

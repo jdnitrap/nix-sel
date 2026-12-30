@@ -1,7 +1,8 @@
 # ADR-0003: Policy input pinning
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-29
+- Accepted: 2026-12-29
 - Deciders: jdnitrap
 
 ## Context

@@ -47,15 +47,16 @@ implementation until each has at least a provisional answer recorded as an ADR.
 This matches the roadmap's Phase 0→1 gate — the threat model and roadmap
 must name the same gate.
 
-- [ ] **Side-map integrity:** hash-on-write with activation-time verification.
+- [x] **Side-map integrity:** hash-on-write with activation-time verification.
       Chosen provisionally because signing adds a key-management problem that
       outweighs its benefit for a local integrity check. Mismatch fails the
-      switch — never warns.
-- [ ] **AVC redaction:** store hashes and process names stripped from any
+      switch — never warns. Accepted as ADR-0001 (2026-12-29).
+- [x] **AVC redaction:** store hashes and process names stripped from any
       summary that crosses a user boundary; raw AVC stays root-only.
-- [ ] **Policy input pinning:** refpolicy/Fedora base and NixOS overlay refs
+      Accepted as ADR-0002 (2026-12-29).
+- [x] **Policy input pinning:** refpolicy/Fedora base and NixOS overlay refs
       hash-locked per generation; floating nixpkgs inputs forbidden for the
-      policy derivation.
+      policy derivation. Accepted as ADR-0003 (2026-12-29).
 
 ## What nix-sel accepts as residual risk
 

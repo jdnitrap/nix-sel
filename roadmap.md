@@ -57,9 +57,9 @@ Phase 6           ecosystem (consumer API, docs polish)
 | Threat model (`docs/THREAT_MODEL.md`) | Done |
 | Style guide (`docs/STYLE.md`) | Done |
 | ADR template (`docs/adr/0000-template.md`) | Done |
-| ADR-0001 side-map integrity | Proposed |
-| ADR-0002 AVC redaction | Proposed |
-| ADR-0003 policy input pinning | Proposed |
+| ADR-0001 side-map integrity | Accepted |
+| ADR-0002 AVC redaction | Accepted |
+| ADR-0003 policy input pinning | Accepted |
 | This roadmap | Done |
 
 **Exit criteria:** Someone can open the repo cold and know what to build first.
@@ -74,11 +74,11 @@ exist in `docs/DESIGN.md`. The gate is enforced by the absence of Phase 1
 code in this repo — there is no `flake.nix`, no module, no VM target. A
 session that starts Phase 1 code without accepted ADRs is out of process.
 
-Gate items, all pending acceptance:
+Gate items (accepted 2026-12-29):
 
-- [ ] ADR-0001 side-map integrity — status: proposed
-- [ ] ADR-0002 AVC redaction — status: proposed
-- [ ] ADR-0003 policy input pinning — status: proposed
+- [x] ADR-0001 side-map integrity — status: accepted
+- [x] ADR-0002 AVC redaction — status: accepted
+- [x] ADR-0003 policy input pinning — status: accepted
 - [x] `nix_sel_unlabeled_t` catch-all domain semantics documented in DESIGN.md
 
 ## Phase 1 — Skeleton

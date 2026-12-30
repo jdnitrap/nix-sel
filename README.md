@@ -31,7 +31,7 @@ different approaches. The hard problem is not enabling the LSM — it is making
 | [docs/DESIGN.md](docs/DESIGN.md) | Proposed architecture: vertical slices first, horizontal concerns second |
 | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | Adversary classes, assets, provisional decisions |
 | [docs/RELATED.md](docs/RELATED.md) | Related repos and how this differs |
-| [docs/adr/](docs/adr/) | Architecture decision records; three gate ADRs pending acceptance |
+| [docs/adr/](docs/adr/) | Architecture decision records; gate ADRs 0001–0003 accepted |
 | [docs/STYLE.md](docs/STYLE.md) | Writing and code rules: KISS, modularity, human-readable, idiot test |
 
 ## Non-goals (for now)
