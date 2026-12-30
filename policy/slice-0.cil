@@ -57,9 +57,8 @@
 (class process (fork transition sigchld sigkill sigstop signull signal ptrace getsched setsched getsession getsockcreate getpgid setpgid getcap setcap share getattr setexec setfscreate noatsecure siginh setrlimit rlimitinh dyntransition setcurrent setsockcreate getrlimit execmem execstack execheap))
 (classorder (file dir lnk_file process))
 
-;; Permissions — typepermissive for unlabeled and nginx (interim); sshd hard enforced
+;; Permissions — typepermissive for unlabeled only (nginx hard enforced); sshd hard enforced
 (typepermissive nix_sel_unlabeled_t)
-(typepermissive nix_sel_nginx_t)
 
 ;; Unlabeled can transition to sshd and nginx; also signal sshd (systemd-journal)
 (allow nix_sel_unlabeled_t nix_sel_sshd_t (process (transition dyntransition signull)))

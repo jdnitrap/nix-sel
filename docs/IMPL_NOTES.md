@@ -71,3 +71,10 @@ Stock Phase 1 demos can show `/sys/fs/selinux/enforce` while **custom `policy.31
 - Interim: restore `(typepermissive nix_sel_nginx_t)`; guest proof under `enforcing=1`: nginx active, curl HTTP 200, domain `nix_sel_nginx_t` (read via brief `setenforce 0` — hard sshd cannot read peer `/proc/.../attr`).
 - Expanded class perms during investigation: `execmem`/`execstack`/`execheap`, `execmod`, dir `execute`.
 - Hard nginx allowlist deferred to a follow-up issue.
+
+## Hard nginx enforcing (issue #12)
+
+- Removed `(typepermissive nix_sel_nginx_t)`; keep unlabeled typepermissive only.
+- Clean VM rebuild under `enforcing=1`: nginx active, curl HTTP 200, domain `nix_sel_nginx_t`; sshd hard non-regression.
+- #11 write denials on `/run/nginx` / `/var/log/nginx` did not reproduce on the clean hard rebuild (dir/file allows from the #11 investigation were enough).
+- Demo `authorizedKeys` synced to host `/tmp/nix-sel-demo-key.pub` after bus key regen; password `nix-sel` remains a fallback. Always use `IdentitiesOnly=yes` + `ConnectTimeout` for SSH waits.
